@@ -1,0 +1,8074 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>校园生药标本库 | 高清大图·详情弹窗·图片保存</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Noto Sans CJK SC', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #f1f8e9;
+            color: #1e2f1c;
+            padding: 16px 12px 40px;
+        }
+
+        .app-container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 1.7rem;
+            background: linear-gradient(135deg, #2b5e2b, #4c8b3c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .header p {
+            color: #3e6b37;
+            margin-top: 4px;
+            font-size: 0.85rem;
+        }
+
+        .filter-bar {
+            background: white;
+            border-radius: 28px;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border: 1px solid #d9e8cf;
+        }
+        .search-wrap {
+            margin-bottom: 12px;
+        }
+        .search-wrap input {
+            width: 100%;
+            padding: 10px 16px;
+            font-size: 0.95rem;
+            border: 1px solid #c0ddb0;
+            border-radius: 40px;
+            outline: none;
+        }
+        .filter-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px 12px;
+        }
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .filter-item label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #2c5e2a;
+            margin-bottom: 4px;
+        }
+        select, .reset-btn {
+            width: 100%;
+            padding: 8px 8px;
+            border-radius: 24px;
+            border: 1px solid #caddc2;
+            background: white;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+        .reset-btn {
+            background: #eef4e9;
+            color: #2b5e2b;
+            font-weight: 500;
+            height: 100%;
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        @media (max-width: 420px) {
+            .filter-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 4px 16px;
+            font-size: 0.8rem;
+            color: #487a3b;
+        }
+        .stats span:first-child {
+            font-weight: 600;
+            background: #e3f2db;
+            padding: 4px 12px;
+            border-radius: 30px;
+        }
+
+        .specimens-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            border: 1px solid #e2f0da;
+            cursor: pointer;
+        }
+        .card:active {
+            transform: scale(0.98);
+        }
+        .image-area {
+            height: 180px;
+            background: #eef5e8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        .image-area img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.2s;
+        }
+        .image-area .view-hint {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 20px;
+            backdrop-filter: blur(4px);
+        }
+        .card-content {
+            padding: 16px 16px 18px;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+            border-bottom: 2px dashed #d9eace;
+            padding-bottom: 6px;
+        }
+        .specimen-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1f4f1a;
+        }
+        .specimen-code {
+            font-size: 0.65rem;
+            background: #eef3e9;
+            padding: 3px 8px;
+            border-radius: 30px;
+            color: #2f6b27;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px 10px;
+            font-size: 0.75rem;
+            margin: 10px 0 6px;
+        }
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #6c8f62;
+            font-size: 0.65rem;
+        }
+        .info-value {
+            color: #2c4227;
+            word-break: break-word;
+            font-size: 0.75rem;
+        }
+        .full-row {
+            grid-column: span 2;
+        }
+        .remark-text {
+            background: #fafcf7;
+            padding: 6px 10px;
+            border-radius: 14px;
+            margin-top: 8px;
+            font-size: 0.7rem;
+            border-left: 3px solid #8bc34a;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            width: 90%;
+            max-width: 520px;
+            max-height: 85vh;
+            background: white;
+            border-radius: 32px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            animation: modalIn 0.3s ease;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.9);}
+            to { opacity: 1; transform: scale(1);}
+        }
+        .modal-image-area {
+            background: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            min-height: 220px;
+            cursor: pointer;
+        }
+        .modal-image-area img {
+            width: 100%;
+            max-height: 40vh;
+            object-fit: contain;
+            cursor: zoom-in;
+        }
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: none;
+            backdrop-filter: blur(4px);
+            z-index: 10;
+        }
+        .modal-info {
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 50vh;
+        }
+        .modal-info h3 {
+            font-size: 1.3rem;
+            color: #1f4f1a;
+            margin-bottom: 4px;
+        }
+        .modal-code {
+            font-size: 0.7rem;
+            color: #6c8f62;
+            margin-bottom: 12px;
+        }
+        .modal-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px 12px;
+            margin-top: 10px;
+        }
+        .modal-detail-item {
+            border-bottom: 1px solid #e6f0df;
+            padding-bottom: 6px;
+        }
+        .modal-detail-label {
+            font-weight: 700;
+            color: #4c8b3c;
+            font-size: 0.7rem;
+        }
+        .modal-detail-value {
+            color: #2c4227;
+            font-size: 0.8rem;
+            word-break: break-word;
+            margin-top: 3px;
+        }
+        .full-width {
+            grid-column: span 2;
+        }
+        .modal-remark {
+            margin-top: 12px;
+            background: #f4faf0;
+            padding: 10px;
+            border-radius: 16px;
+            font-size: 0.75rem;
+        }
+
+        .image-preview-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            cursor: zoom-out;
+        }
+        .image-preview-modal.active {
+            display: flex;
+        }
+        .image-preview-modal img {
+            max-width: 95%;
+            max-height: 85%;
+            object-fit: contain;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            cursor: default;
+        }
+        .preview-save-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(30,30,30,0.85);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            z-index: 3001;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .preview-save-btn:active {
+            background: #2b6e24;
+            transform: translateX(-50%) scale(0.96);
+        }
+        .preview-close-hint {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            z-index: 3001;
+            backdrop-filter: blur(4px);
+        }
+        @media (max-width: 600px) {
+            .preview-save-btn { padding: 10px 20px; font-size: 0.85rem; bottom: 20px; }
+            .preview-close-hint { top: 12px; right: 12px; font-size: 0.7rem; }
+        }
+
+        .footer-note {
+            margin-top: 28px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #7c9a6e;
+            border-top: 1px solid #ddecd2;
+            padding-top: 20px;
+        }
+        .empty-state {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 40px 20px;
+            background: #fef9e6;
+            border-radius: 40px;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <h1>🌿 校园生药标本库</h1>
+        <p>点击卡片查看完整信息 | 点击图片放大并保存</p>
+    </div>
+
+    <div class="filter-bar">
+        <div class="search-wrap">
+            <input type="text" id="searchInput" placeholder="🔍 搜索编号、名称、科属、来源、功效、位置..." autocomplete="off">
+        </div>
+        <div class="filter-group">
+            <div class="filter-item"><label>📂 药用部位</label><select id="filterPart"><option value="all">全部</option></select></div>
+            <div class="filter-item"><label>🌾 科属</label><select id="filterFamily"><option value="all">全部</option></select></div>
+            <div class="filter-item"><label>💊 功效</label><select id="filterEffect"><option value="all">全部</option></select></div>
+            <div class="filter-item"><label>📍 位置</label><select id="filterLocation"><option value="all">全部</option></select></div>
+            <div class="filter-item"><button id="resetFiltersBtn" class="reset-btn">重置筛选</button></div>
+        </div>
+    </div>
+
+    <div class="stats">
+        <span id="resultCount">加载中...</span>
+        <span>📸 点击图片可放大保存</span>
+    </div>
+
+    <div id="specimensContainer" class="specimens-grid"></div>
+    <div class="footer-note">支持图文检索 · 点击卡片看详情 · 详情页图片可放大并保存至本地</div>
+</div>
+
+<div id="detailModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-image-area">
+            <img id="modalImage" src="" alt="标本大图">
+            <button class="modal-close" id="closeModalBtn">✕</button>
+        </div>
+        <div class="modal-info">
+            <h3 id="modalName">标本名称</h3>
+            <div class="modal-code" id="modalCode">编号</div>
+            <div class="modal-detail-grid" id="modalDetails"></div>
+            <div id="modalRemark" class="modal-remark"></div>
+        </div>
+    </div>
+</div>
+
+<div id="imagePreviewModal" class="image-preview-modal">
+    <div class="preview-close-hint">✕ 点击任意位置关闭</div>
+    <img id="previewImage" src="" alt="高清大图">
+    <button id="saveImageBtn" class="preview-save-btn">💾 保存图片到设备</button>
+</div>
+
+<script>
+    // 中药风格占位图（Base64内嵌，无需网络，绿色背景+草药符号）
+    const HERB_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='260' viewBox='0 0 400 260'%3E%3Crect width='400' height='260' fill='%23eef5e8'/%3E%3Ccircle cx='200' cy='120' r='45' fill='%23c8e6c9' stroke='%234caf50' stroke-width='2'/%3E%3Ctext x='200' y='115' text-anchor='middle' font-size='38' fill='%233e6b37'%3E🌿%3C/text%3E%3Ctext x='200' y='155' text-anchor='middle' font-size='15' fill='%235c8a4a'%3E生药标本%3C/text%3E%3Ctext x='200' y='180' text-anchor='middle' font-size='11' fill='%238ab573'%3E图片加载中%3C/text%3E%3C/svg%3E";
+
+
+// 生药标本批量导入数据 (自动生成)
+const specimensData = [
+  {
+    id: "G1001",
+    name: "何首乌",
+    part: "根及根茎类",
+    family: "蓼科",
+    source: "蓼科植物何首乌的干燥块根",
+    efficacy: "解毒，消痈，截疟，润肠通便",
+    quantity: "2（有1在503）",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/何首乌.jpg"
+  },
+  {
+    id: "G1002",
+    name: "虎杖",
+    part: "根及根茎类",
+    family: "蓼科",
+    source: "蓼科植物虎杖的干燥根茎和根",
+    efficacy: "利湿退黄，清热解毒，散瘀止痛，化痰止咳",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/虎杖.jpg"
+  },
+  {
+    id: "G1003",
+    name: "羊蹄",
+    part: "根及根茎类",
+    family: "蓼科",
+    source: "蓼科植物羊蹄的干燥根",
+    efficacy: "凉血止血，解毒杀虫，泻下",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/羊蹄.jpg"
+  },
+  {
+    id: "G1004",
+    name: "怀牛膝",
+    part: "根及根茎类",
+    family: "苋科",
+    source: "苋科植物牛膝的干燥根",
+    efficacy: "逐瘀通经，补肝肾，强筋骨，引血下行",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/怀牛膝.jpg"
+  },
+  {
+    id: "G1005",
+    name: "川牛膝",
+    part: "根及根茎类",
+    family: "苋科",
+    source: "苋科植物川牛膝的干燥根",
+    efficacy: "逐瘀通经，通利关节，利尿通淋",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/川牛膝.jpg"
+  },
+  {
+    id: "G1006",
+    name: "黑白芍",
+    part: "根及根茎类",
+    family: "毛茛科",
+    source: "毛茛科植物芍药的干燥根（统称白芍与赤芍）",
+    efficacy: "养血调经，敛阴止汗，柔肝止痛，平抑肝阳",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/黑白芍.jpg"
+  },
+  {
+    id: "G1007",
+    name: "银柴胡",
+    part: "根及根茎类",
+    family: "石竹科",
+    source: "石竹科植物银柴胡的干燥根",
+    efficacy: "清虚热，除疳热",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/银柴胡.jpg"
+  },
+  {
+    id: "G1008",
+    name: "太子参",
+    part: "根及根茎类",
+    family: "石竹科",
+    source: "石竹科植物孩儿参的干燥块根",
+    efficacy: "益气健脾，生津润肺",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/太子参.jpg"
+  },
+  {
+    id: "G1009",
+    name: "白芍",
+    part: "根及根茎类",
+    family: "毛茛科",
+    source: "毛茛科植物芍药的干燥根",
+    efficacy: "养血调经，敛阴止汗，柔肝止痛，平抑肝阳",
+    quantity: "2",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/白芍.jpg"
+  },
+  {
+    id: "G1010",
+    name: "赤芍",
+    part: "根及根茎类",
+    family: "毛茛科",
+    source: "毛茛科植物芍药或川赤芍的干燥根",
+    efficacy: "清热凉血，散瘀止痛",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/赤芍.jpg"
+  },
+  {
+    id: "G1011",
+    name: "金毛狗脊",
+    part: "根及根茎类",
+    family: "蚌壳蕨科",
+    source: "蚌壳蕨科植物金毛狗的干燥根茎",
+    efficacy: "祛风湿，补肝肾，强腰膝",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/金毛狗脊.jpg"
+  },
+  {
+    id: "G1012",
+    name: "贯众",
+    part: "根及根茎类",
+    family: "鳞毛蕨科",
+    source: "鳞毛蕨科植物粗茎鳞毛蕨的干燥根茎",
+    efficacy: "清热解毒，止血，杀虫",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/贯众.jpg"
+  },
+  {
+    id: "G1013",
+    name: "骨碎补",
+    part: "根及根茎类",
+    family: "水龙骨科",
+    source: "水龙骨科植物槲蕨的干燥根茎",
+    efficacy: "活血续伤，补肾强骨",
+    quantity: "2",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/骨碎补.jpg"
+  },
+  {
+    id: "G1014",
+    name: "金荞麦",
+    part: "根及根茎类",
+    family: "蓼科",
+    source: "蓼科植物金荞麦的干燥根茎",
+    efficacy: "清热解毒，排脓祛瘀",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/金荞麦.jpg"
+  },
+  {
+    id: "G1015",
+    name: "拳参",
+    part: "根及根茎类",
+    family: "蓼科",
+    source: "蓼科植物拳参的干燥根茎",
+    efficacy: "清热解毒，消肿止血",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/拳参.jpg"
+  },
+  {
+    id: "G1016",
+    name: "商陆",
+    part: "根及根茎类",
+    family: "商陆科",
+    source: "商陆科植物商陆的干燥根",
+    efficacy: "逐水消肿，通利二便，解毒散结",
+    quantity: "2",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/商陆.jpg"
+  },
+  {
+    id: "G1017",
+    name: "川乌",
+    part: "根及根茎类",
+    family: "毛茛科",
+    source: "毛茛科植物乌头的干燥母根",
+    efficacy: "祛风除湿，温经止痛",
+    quantity: "2",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/川乌.jpg"
+  },
+  {
+    id: "G1018",
+    name: "附子",
+    part: "根及根茎类",
+    family: "毛茛科",
+    source: "毛茛科植物乌头的子根加工品",
+    efficacy: "回阳救逆，补火助阳，散寒止痛",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/附子.jpg"
+  },
+  {
+    id: "G1019",
+    name: "关白附",
+    part: "根及根茎类",
+    family: "毛茛科",
+    source: "毛茛科植物黄花乌头的干燥块根",
+    efficacy: "祛风痰，定惊搐，止痛",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/关白附.jpg"
+  },
+  {
+    id: "G1020",
+    name: "草乌",
+    part: "根及根茎类",
+    family: "毛茛科",
+    source: "毛茛科植物北乌头的干燥块根",
+    efficacy: "祛风除湿，温经止痛",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/草乌.jpg"
+  },
+  {
+    id: "G1021",
+    name: "乌头",
+    part: "根及根茎类",
+    family: "毛茛科",
+    source: "毛茛科植物乌头的干燥母根",
+    efficacy: "祛风除湿，温经止痛",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/乌头.jpg"
+  },
+  {
+    id: "G1022",
+    name: "草石蚕",
+    part: "根及根茎类",
+    family: "唇形科",
+    source: "唇形科植物甘露子的干燥块茎",
+    efficacy: "祛风除湿，清热解毒",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/草石蚕.jpg"
+  },
+  {
+    id: "G1023",
+    name: "华细辛",
+    part: "根及根茎类",
+    family: "马兜铃科",
+    source: "马兜铃科植物北细辛的干燥根及根茎",
+    efficacy: "解表散寒，祛风止痛，通窍，温肺化饮",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/华细辛.jpg"
+  },
+  {
+    id: "G1024",
+    name: "辽细辛",
+    part: "根及根茎类",
+    family: "马兜铃科",
+    source: "马兜铃科植物细辛的干燥根及根茎",
+    efficacy: "解表散寒，祛风止痛，通窍，温肺化饮",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/辽细辛.jpg"
+  },
+  {
+    id: "G1025",
+    name: "升麻",
+    part: "根及根茎类",
+    family: "毛茛科",
+    source: "毛茛科植物大三叶升麻的干燥根茎",
+    efficacy: "发表透疹，清热解毒，升举阳气",
+    quantity: "2",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/升麻.jpg"
+  },
+  {
+    id: "G1026",
+    name: "龙胆",
+    part: "根及根茎类",
+    family: "龙胆科",
+    source: "龙胆科植物龙胆的干燥根及根茎",
+    efficacy: "清热燥湿，泻肝胆火",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/龙胆.jpg"
+  },
+  {
+    id: "G1027",
+    name: "紫草",
+    part: "根及根茎类",
+    family: "紫草科",
+    source: "紫草科植物紫草的干燥根",
+    efficacy: "清热凉血，活血解毒，透疹消斑",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/紫草.jpg"
+  },
+  {
+    id: "G1028",
+    name: "丹参",
+    part: "根及根茎类",
+    family: "唇形科",
+    source: "唇形科植物丹参的干燥根及根茎",
+    efficacy: "活血祛瘀，通经止痛，清心除烦，凉血消痈",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/丹参.jpg"
+  },
+  {
+    id: "G1029",
+    name: "党参",
+    part: "根及根茎类",
+    family: "桔梗科",
+    source: "桔梗科植物党参的干燥根",
+    efficacy: "健脾益肺，养血生津",
+    quantity: "3",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/党参.jpg"
+  },
+  {
+    id: "G1030",
+    name: "桔梗",
+    part: "根及根茎类",
+    family: "桔梗科",
+    source: "桔梗科植物桔梗的干燥根",
+    efficacy: "宣肺，利咽，祛痰，排脓",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/桔梗.jpg"
+  },
+  {
+    id: "G1031",
+    name: "天花粉",
+    part: "根及根茎类",
+    family: "葫芦科",
+    source: "葫芦科植物栝楼的干燥根",
+    efficacy: "清热泻火，生津止渴，消肿排脓",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/天花粉.jpg"
+  },
+  {
+    id: "G1032",
+    name: "漏芦",
+    part: "根及根茎类",
+    family: "菊科",
+    source: "菊科植物漏芦的干燥根",
+    efficacy: "清热解毒，消痈，下乳，舒筋通脉",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/漏芦.jpg"
+  },
+  {
+    id: "G1033",
+    name: "紫菀",
+    part: "根及根茎类",
+    family: "菊科",
+    source: "菊科植物紫菀的干燥根茎",
+    efficacy: "润肺下气，化痰止咳",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/紫菀.jpg"
+  },
+  {
+    id: "G1034",
+    name: "土木香",
+    part: "根及根茎类",
+    family: "菊科",
+    source: "菊科植物土木香的干燥根",
+    efficacy: "健脾和胃，行气止痛，安胎",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/土木香.jpg"
+  },
+  {
+    id: "G1035",
+    name: "秦艽",
+    part: "根及根茎类",
+    family: "龙胆科",
+    source: "龙胆科植物秦艽的干燥根",
+    efficacy: "祛风湿，清湿热，止痹痛",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/秦艽.jpg"
+  },
+  {
+    id: "G1036",
+    name: "玄参",
+    part: "根及根茎类",
+    family: "玄参科",
+    source: "玄参科植物玄参的干燥根",
+    efficacy: "清热凉血，滋阴降火，解毒散结",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/玄参.jpg"
+  },
+  {
+    id: "G1037",
+    name: "熟地黄",
+    part: "根及根茎类",
+    family: "玄参科",
+    source: "玄参科植物地黄的干燥块根",
+    efficacy: "补血滋阴，益精填髓",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/熟地黄.jpg"
+  },
+  {
+    id: "G1038",
+    name: "熟地",
+    part: "根及根茎类",
+    family: "玄参科",
+    source: "同熟地黄，为“熟地黄”的简称，玄参科植物地黄的干燥块根",
+    efficacy: "补血滋阴，益精填髓",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/熟地.jpg"
+  },
+  {
+    id: "G1039",
+    name: "两头尖",
+    part: "根及根茎类",
+    family: "毛茛科",
+    source: "毛茛科植物多被银莲花的干燥根茎",
+    efficacy: "祛风湿，消痈肿",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/两头尖.jpg"
+  },
+  {
+    id: "G1040",
+    name: "威灵仙",
+    part: "根及根茎类",
+    family: "毛茛科",
+    source: "毛茛科植物威灵仙的干燥根茎",
+    efficacy: "祛风湿，通经络，止痛",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/威灵仙.jpg"
+  },
+  {
+    id: "G1041",
+    name: "猫爪草",
+    part: "根及根茎类",
+    family: "毛茛科",
+    source: "毛茛科植物小毛茛的干燥块根",
+    efficacy: "化痰散结，解毒消肿",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/猫爪草.jpg"
+  },
+  {
+    id: "G1042",
+    name: "白头翁",
+    part: "根及根茎类",
+    family: "毛茛科",
+    source: "毛茛科植物白头翁的干燥根",
+    efficacy: "清热解毒，凉血止痢",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/白头翁.jpg"
+  },
+  {
+    id: "G1043",
+    name: "黄连",
+    part: "根及根茎类",
+    family: "毛茛科",
+    source: "毛茛科植物黄连、三角叶黄连或云连的干燥根茎",
+    efficacy: "清热燥湿，泻火解毒",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/黄连.jpg"
+  },
+  {
+    id: "G1044",
+    name: "唐松草",
+    part: "根及根茎类",
+    family: "毛茛科",
+    source: "毛茛科植物唐松草的干燥根茎",
+    efficacy: "清热燥湿，泻火解毒",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/唐松草.jpg"
+  },
+  {
+    id: "G1045",
+    name: "九节菖蒲",
+    part: "根及根茎类",
+    family: "毛茛科",
+    source: "毛茛科植物阿尔泰银莲花的干燥根茎",
+    efficacy: "化痰开窍，安神，宣湿醒脾",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/九节菖蒲.jpg"
+  },
+  {
+    id: "G1046",
+    name: "黄芩",
+    part: "根及根茎类",
+    family: "唇形科",
+    source: "唇形科植物黄芩的干燥根",
+    efficacy: "清热燥湿，泻火解毒，止血，安胎",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/黄芩.jpg"
+  },
+  {
+    id: "G1047",
+    name: "巴戟天",
+    part: "根及根茎类",
+    family: "茜草科",
+    source: "茜草科植物巴戟天的干燥根",
+    efficacy: "补肾阳，强筋骨，祛风湿",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/巴戟天.jpg"
+  },
+  {
+    id: "G1048",
+    name: "茜草根",
+    part: "根及根茎类",
+    family: "茜草科",
+    source: "茜草科植物茜草的干燥根及根茎",
+    efficacy: "凉血，祛瘀，止血，通经",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/茜草根.jpg"
+  },
+  {
+    id: "G1049",
+    name: "胡黄连",
+    part: "根及根茎类",
+    family: "玄参科",
+    source: "玄参科植物胡黄连的干燥根茎",
+    efficacy: "退虚热，除疳热，清湿热",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/胡黄连.jpg"
+  },
+  {
+    id: "G1050",
+    name: "红大戟",
+    part: "根及根茎类",
+    family: "茜草科",
+    source: "茜草科植物红大戟的干燥块茎",
+    efficacy: "泻水逐饮，消肿散结",
+    quantity: "2",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/红大戟.jpg"
+  },
+  {
+    id: "G1051",
+    name: "南沙参",
+    part: "根及根茎类",
+    family: "桔梗科",
+    source: "桔梗科植物轮叶沙参的干燥根",
+    efficacy: "养阴清肺，益胃生津，化痰益气",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/南沙参.jpg"
+  },
+  {
+    id: "G1052",
+    name: "苍术",
+    part: "根及根茎类",
+    family: "菊科",
+    source: "菊科植物茅苍术的干燥根茎",
+    efficacy: "燥湿健脾，祛风散寒，明目",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/苍术.jpg"
+  },
+  {
+    id: "G1053",
+    name: "白术",
+    part: "根及根茎类",
+    family: "菊科",
+    source: "菊科植物白术的干燥根茎",
+    efficacy: "健脾益气，燥湿利水，止汗，安胎",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/白术.jpg"
+  },
+  {
+    id: "G1054",
+    name: "木香",
+    part: "根及根茎类",
+    family: "菊科",
+    source: "菊科植物木香的干燥根",
+    efficacy: "行气止痛，健脾消食",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/木香.jpg"
+  },
+  {
+    id: "G1055",
+    name: "川木香",
+    part: "根及根茎类",
+    family: "菊科",
+    source: "菊科植物川木香的干燥根",
+    efficacy: "行气止痛，温中和胃",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/川木香.jpg"
+  },
+  {
+    id: "G1056",
+    name: "青木香",
+    part: "根及根茎类",
+    family: "菊科",
+    source: "菊科植物土木香的干燥根",
+    efficacy: "行气止痛，解毒消肿",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/青木香.jpg"
+  },
+  {
+    id: "G1057",
+    name: "昆明山海棠",
+    part: "根及根茎类",
+    family: "卫矛科",
+    source: "卫矛科植物昆明山海棠的干燥根",
+    efficacy: "祛风除湿，活血止血，解毒杀虫",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/昆明山海棠.jpg"
+  },
+  {
+    id: "G1058",
+    name: "京大戟",
+    part: "根及根茎类",
+    family: "大戟科",
+    source: "大戟科植物大戟的干燥根",
+    efficacy: "泻水逐饮，消肿散结",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/京大戟.jpg"
+  },
+  {
+    id: "G1059",
+    name: "了哥王",
+    part: "根及根茎类",
+    family: "瑞香科",
+    source: "瑞香科植物的根、内皮与叶",
+    efficacy: "清热解毒，化痰散结，消肿止痛",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/了哥王.jpg"
+  },
+  {
+    id: "G1060",
+    name: "盐肤木",
+    part: "根及根茎类",
+    family: "漆树科",
+    source: "漆树科植物盐肤木的根叶",
+    efficacy: "清热解毒，散瘀止血",
+    quantity: "2（有1在柜3）",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/盐肤木.jpg"
+  },
+  {
+    id: "G1061",
+    name: "朱砂根",
+    part: "根及根茎类",
+    family: "紫金牛科",
+    source: "紫金牛科植物的全株",
+    efficacy: "清热解毒，活血止痛",
+    quantity: "1",
+    location: "玻璃柜1",
+    remark: "无",
+    imageUrl: "image/朱砂根.jpg"
+  },
+  {
+    id: "G2062",
+    name: "臭牡丹根",
+    part: "根及根茎类",
+    family: "马鞭草科",
+    source: "马鞭草科植物臭牡丹的根",
+    efficacy: "祛风除湿，解毒消肿",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/臭牡丹根.jpg"
+  },
+  {
+    id: "G2063",
+    name: "甘遂",
+    part: "根及根茎类",
+    family: "大戟科",
+    source: "大戟科植物甘遂的干燥块根",
+    efficacy: "泻水逐饮，消肿散结",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/甘遂.jpg"
+  },
+  {
+    id: "G2064",
+    name: "甘松",
+    part: "根及根茎类",
+    family: "败酱科",
+    source: "败酱科植物甘松的根茎及根",
+    efficacy: "理气止痛，开郁醒脾",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/甘松.jpg"
+  },
+  {
+    id: "G2065",
+    name: "川续断",
+    part: "根及根茎类",
+    family: "川续断科",
+    source: "川续断科植物的干燥根",
+    efficacy: "补肝肾，强筋骨，续折伤，止崩漏",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/川续断.jpg"
+  },
+  {
+    id: "G2066",
+    name: "八角枫",
+    part: "根及根茎类",
+    family: "八角科",
+    source: "八角科植物华瓜木的根须状根",
+    efficacy: "祛风除湿，舒筋活络，散瘀止痛",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/八角枫.jpg"
+  },
+  {
+    id: "G2067",
+    name: "仙茅",
+    part: "根及根茎类",
+    family: "石蒜科",
+    source: "石蒜科植物仙茅的根茎",
+    efficacy: "补肾阳，强筋骨，祛寒湿",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/仙茅.jpg"
+  },
+  {
+    id: "G2068",
+    name: "徐长卿",
+    part: "根及根茎类",
+    family: "萝藦科",
+    source: "萝藦科植物徐长卿的根茎",
+    efficacy: "祛风止痛，止痒",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/徐长卿.jpg"
+  },
+  {
+    id: "G2069",
+    name: "穿山龙",
+    part: "根及根茎类",
+    family: "菝葜科",
+    source: "菝葜科植物穿龙薯蓣的根状茎",
+    efficacy: "祛风除湿，舒筋通络，活血止痛，止咳平喘",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/穿山龙.jpg"
+  },
+  {
+    id: "G2070",
+    name: "萆薢",
+    part: "根及根茎类",
+    family: "薯蓣科",
+    source: "科植物棉萆薢的干燥根茎",
+    efficacy: "利湿去浊，祛风除痹",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/萆薢.jpg"
+  },
+  {
+    id: "G2071",
+    name: "北柴胡",
+    part: "根及根茎类",
+    family: "伞形科",
+    source: "伞形科植物柴胡的根",
+    efficacy: "疏散退热，疏肝解郁，升举阳气",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/北柴胡.jpg"
+  },
+  {
+    id: "G2072",
+    name: "南柴胡",
+    part: "根及根茎类",
+    family: "伞形科",
+    source: "伞形科植物柴胡的干燥根",
+    efficacy: "疏散退热，疏肝解郁，升举阳气",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/南柴胡.jpg"
+  },
+  {
+    id: "G2073",
+    name: "紫花前胡",
+    part: "根及根茎类",
+    family: "伞形科",
+    source: "伞形科植物前胡的干燥根",
+    efficacy: "降气化痰，散风清热",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/紫花前胡.jpg"
+  },
+  {
+    id: "G2074",
+    name: "祁白芷",
+    part: "根及根茎类",
+    family: "伞形科",
+    source: "伞形科植物祁白芷的根",
+    efficacy: "解表散寒，祛风止痛，通鼻窍，燥湿止带，消肿排脓",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/祁白芷.jpg"
+  },
+  {
+    id: "G2075",
+    name: "杭白芷",
+    part: "根及根茎类",
+    family: "伞形科",
+    source: "伞形科植物杭白芷的根",
+    efficacy: "解表散寒，祛风止痛，通鼻窍，燥湿止带，消肿排脓",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/杭白芷.jpg"
+  },
+  {
+    id: "G2076",
+    name: "禹白芷",
+    part: "根及根茎类",
+    family: "伞形科",
+    source: "伞形科植物白芷的干燥根",
+    efficacy: "解表散寒，祛风止痛，通鼻窍，燥湿止带，消肿排脓",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/禹白芷.jpg"
+  },
+  {
+    id: "G2077",
+    name: "藤梨根",
+    part: "根及根茎类",
+    family: "猕猴桃科",
+    source: "猕猴桃科植物猕猴桃的根",
+    efficacy: "清热解毒，祛风除湿，利尿止血",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/藤梨根.jpg"
+  },
+  {
+    id: "G2078",
+    name: "常山",
+    part: "根及根茎类",
+    family: "虎耳草科",
+    source: "虎耳草科植物常山的干燥根",
+    efficacy: "涌吐痰涎，截疟",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/常山.jpg"
+  },
+  {
+    id: "G2079",
+    name: "毛冬青",
+    part: "根及根茎类",
+    family: "冬青科",
+    source: "冬青科植物毛冬青的根及叶",
+    efficacy: "清热解毒，活血通脉",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/毛冬青.jpg"
+  },
+  {
+    id: "G2080",
+    name: "藕节",
+    part: "根及根茎类",
+    family: "睡莲科",
+    source: "睡莲科植物莲的干燥根茎节部",
+    efficacy: "收敛止血，化瘀",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/藕节.jpg"
+  },
+  {
+    id: "G2081",
+    name: "两面针",
+    part: "根及根茎类",
+    family: "芸香科",
+    source: "芸香科植物两面针的干燥根",
+    efficacy: "活血化瘀，行气止痛，祛风通络，解毒消肿",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/两面针.jpg"
+  },
+  {
+    id: "G2082",
+    name: "一点血",
+    part: "根及根茎类",
+    family: "秋海棠科",
+    source: "秋海棠科植物的根茎",
+    efficacy: "补血止血，散瘀止痛",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/一点血.jpg"
+  },
+  {
+    id: "G2083",
+    name: "白薇",
+    part: "根及根茎类",
+    family: "萝藦科",
+    source: "萝藦科植物白薇的干燥根茎",
+    efficacy: "清热凉血，利尿通淋，解毒疗疮",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/白薇.jpg"
+  },
+  {
+    id: "G2084",
+    name: "白前",
+    part: "根及根茎类",
+    family: "萝藦科",
+    source: "萝藦科植物的干燥根茎及根",
+    efficacy: "降气化痰，止咳",
+    quantity: "2",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/白前.jpg"
+  },
+  {
+    id: "G2085",
+    name: "黄独（黄药子）",
+    part: "根及根茎类",
+    family: "薯蓣科",
+    source: "薯蓣科植物黄独的干燥块茎",
+    efficacy: "化痰散结，清热解毒",
+    quantity: "2",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/黄独（黄药子）.jpg"
+  },
+  {
+    id: "G2086",
+    name: "隔山消",
+    part: "根及根茎类",
+    family: "萝藦科",
+    source: "萝藦科植物耳叶牛皮消的块根",
+    efficacy: "补肝肾，强筋骨，健脾胃，解毒",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/隔山消.jpg"
+  },
+  {
+    id: "G2087",
+    name: "远志",
+    part: "根及根茎类",
+    family: "远志科",
+    source: "远志科植物远志的干燥根",
+    efficacy: "安神益智，交通心肾，祛痰消肿",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/远志.jpg"
+  },
+  {
+    id: "G2088",
+    name: "宽叶羌活",
+    part: "根及根茎类",
+    family: "伞形科",
+    source: "伞形科植物宽叶羌活的根",
+    efficacy: "解表散寒，祛风除湿，止痛",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/宽叶羌活.jpg"
+  },
+  {
+    id: "G2089",
+    name: "明党参",
+    part: "根及根茎类",
+    family: "伞形科",
+    source: "伞形科植物明党参的干燥根",
+    efficacy: "润肺化痰，养阴和胃，平肝解毒",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/明党参.jpg"
+  },
+  {
+    id: "G2090",
+    name: "藁本",
+    part: "根及根茎类",
+    family: "伞形科",
+    source: "伞形科植物藁本的根茎",
+    efficacy: "祛风散寒，除湿止痛",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/藁本.jpg"
+  },
+  {
+    id: "G2091",
+    name: "当归",
+    part: "根及根茎类",
+    family: "伞形科",
+    source: "伞形科植物当归的干燥根",
+    efficacy: "补血活血，调经止痛，润肠通便",
+    quantity: "2",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/当归.jpg"
+  },
+  {
+    id: "G2092",
+    name: "北沙参",
+    part: "根及根茎类",
+    family: "伞形科",
+    source: "伞形科植物珊瑚菜的干燥根",
+    efficacy: "养阴清肺，益胃生津",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/北沙参.jpg"
+  },
+  {
+    id: "G2093",
+    name: "防风",
+    part: "根及根茎类",
+    family: "伞形科",
+    source: "伞形科植物防风的干燥根",
+    efficacy: "祛风解表，胜湿止痛，止痉",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/防风.jpg"
+  },
+  {
+    id: "G2094",
+    name: "川芎",
+    part: "根及根茎类",
+    family: "伞形科",
+    source: "伞形科植物川芎的干燥根",
+    efficacy: "活血行气，祛风止痛",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/川芎.jpg"
+  },
+  {
+    id: "G2095",
+    name: "木防己",
+    part: "根及根茎类",
+    family: "防己科",
+    source: "防己科植物木防己的根",
+    efficacy: "祛风止痛，利尿消肿",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/木防己.jpg"
+  },
+  {
+    id: "G2096",
+    name: "汉防己",
+    part: "根及根茎类",
+    family: "防己科",
+    source: "防己科植物的干燥根",
+    efficacy: "利水消肿，祛风止痛",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/汉防己.jpg"
+  },
+  {
+    id: "G2097",
+    name: "粉防己",
+    part: "根及根茎类",
+    family: "防己科",
+    source: "防己科植物的干燥根",
+    efficacy: "利水消肿，祛风止痛",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/粉防己.jpg"
+  },
+  {
+    id: "G2098",
+    name: "西洋参",
+    part: "根及根茎类",
+    family: "五加科",
+    source: "五加科植物西洋参的干燥根",
+    efficacy: "补气养阴，清热生津",
+    quantity: "7",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/西洋参.jpg"
+  },
+  {
+    id: "G2099",
+    name: "三七",
+    part: "根及根茎类",
+    family: "五加科",
+    source: "五加科植物三七的干燥根",
+    efficacy: "散瘀止血，消肿定痛",
+    quantity: "5（有3在503）",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/三七.jpg"
+  },
+  {
+    id: "G2100",
+    name: "小豆根",
+    part: "根及根茎类",
+    family: "豆科",
+    source: "豆科植物小豆根全草",
+    efficacy: "清热解毒，利湿消肿",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/小豆根.jpg"
+  },
+  {
+    id: "G2101",
+    name: "葛根",
+    part: "根及根茎类",
+    family: "豆科",
+    source: "豆科植物野葛的干燥根",
+    efficacy: "解肌退热，生津止渴，透疹，升阳止泻，通经活络",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/葛根.jpg"
+  },
+  {
+    id: "G2102",
+    name: "甘草",
+    part: "根及根茎类",
+    family: "豆科",
+    source: "豆科植物苦豆子的根",
+    efficacy: "补脾益气，清热解毒，祛痰止咳，缓急止痛，调和诸药",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/甘草.jpg"
+  },
+  {
+    id: "G2103",
+    name: "地榆",
+    part: "根及根茎类",
+    family: "蔷薇科",
+    source: "蔷薇科植物地榆的干燥根",
+    efficacy: "凉血止血，解毒敛疮",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/地榆.jpg"
+  },
+  {
+    id: "G2104",
+    name: "黄芪",
+    part: "根及根茎类",
+    family: "豆科",
+    source: "豆科植物黄芪的干燥根",
+    efficacy: "补气升阳，固表止汗，利水消肿，生津养血，行滞通痹，托毒排脓，敛疮生肌",
+    quantity: "2",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/黄芪.jpg"
+  },
+  {
+    id: "G2105",
+    name: "金樱子根",
+    part: "根及根茎类",
+    family: "蔷薇科",
+    source: "蔷薇科植物金樱子的根",
+    efficacy: "活血祛瘀，收敛固涩",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/金樱子根.jpg"
+  },
+  {
+    id: "G2106",
+    name: "夏天无",
+    part: "根及根茎类",
+    family: "罂粟科",
+    source: "罂粟科植物伏生紫堇的干燥块茎",
+    efficacy: "活血止痛，舒筋活络，祛风除湿",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/夏天无.jpg"
+  },
+  {
+    id: "G2107",
+    name: "板蓝根",
+    part: "根及根茎类",
+    family: "十字花科",
+    source: "十字花科植物板蓝根的干燥根",
+    efficacy: "清热解毒，凉血利咽",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/板蓝根.jpg"
+  },
+  {
+    id: "G2108",
+    name: "生晒参",
+    part: "根及根茎类",
+    family: "五加科",
+    source: "五加科植物人参的干燥根",
+    efficacy: "大补元气，复脉固脱，补脾益肺，生津养血，安神益智",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/生晒参.jpg"
+  },
+  {
+    id: "G2109",
+    name: "人参",
+    part: "根及根茎类",
+    family: "五加科",
+    source: "五加科植物人参的干燥根",
+    efficacy: "大补元气，复脉固脱，补脾益肺，生津养血，安神益智",
+    quantity: "2（有1在503）",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/人参.jpg"
+  },
+  {
+    id: "G2110",
+    name: "竹节参",
+    part: "根及根茎类",
+    family: "五加科",
+    source: "五加科植物竹节参的干燥根茎",
+    efficacy: "补虚强壮，止咳祛痰，散瘀止血",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/竹节参.jpg"
+  },
+  {
+    id: "G2111",
+    name: "苦参",
+    part: "根及根茎类",
+    family: "豆科",
+    source: "豆科植物苦参的干燥根",
+    efficacy: "清热燥湿，杀虫，利尿",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/苦参.jpg"
+  },
+  {
+    id: "G2112",
+    name: "延胡索",
+    part: "根及根茎类",
+    family: "罂粟科",
+    source: "罂粟科植物延胡索的干燥块茎",
+    efficacy: "活血，行气，止痛",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/延胡索.jpg"
+  },
+  {
+    id: "G2113",
+    name: "祖师麻",
+    part: "皮类",
+    family: "瑞香科",
+    source: "瑞香科植物黄瑞香的根皮",
+    efficacy: "祛风除湿，活血止痛",
+    quantity: "1",
+    location: "玻璃柜2",
+    remark: "无",
+    imageUrl: "image/祖师麻.jpg"
+  },
+  {
+    id: "G3114",
+    name: "石刁柏",
+    part: "根及根茎类",
+    family: "百合科",
+    source: "百合科植物石刁柏的块根",
+    efficacy: "清热利湿，活血散结",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/石刁柏.jpg"
+  },
+  {
+    id: "G3115",
+    name: "麦冬",
+    part: "根及根茎类",
+    family: "百合科",
+    source: "百合科植物麦冬的干燥块根",
+    efficacy: "养阴生津，润肺清心",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/麦冬.jpg"
+  },
+  {
+    id: "G3116",
+    name: "天麻",
+    part: "根及根茎类",
+    family: "兰科",
+    source: "兰科植物天麻的干燥块茎",
+    efficacy: "息风止痉，平抑肝阳，祛风通络",
+    quantity: "3（有1在503）",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/天麻.jpg"
+  },
+  {
+    id: "G3117",
+    name: "白蔹",
+    part: "根及根茎类",
+    family: "葡萄科",
+    source: "葡萄科植物白蔹的干燥块根",
+    efficacy: "清热解毒，消痈散结，敛疮生肌",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/白蔹.jpg"
+  },
+  {
+    id: "G3118",
+    name: "乌药",
+    part: "根及根茎类",
+    family: "樟科",
+    source: "樟科植物乌药的干燥块根",
+    efficacy: "行气止痛，温肾散寒",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/乌药.jpg"
+  },
+  {
+    id: "G3119",
+    name: "百部",
+    part: "根及根茎类",
+    family: "百部科",
+    source: "百部科植物蔓生百部的干燥块根",
+    efficacy: "润肺止咳，杀虫灭虱",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/百部.jpg"
+  },
+  {
+    id: "G3120",
+    name: "郁金",
+    part: "根及根茎类",
+    family: "姜科",
+    source: "姜科植物郁金的干燥块根",
+    efficacy: "活血止痛，行气解郁，清心凉血，利胆退黄",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/郁金.jpg"
+  },
+  {
+    id: "G3121",
+    name: "天冬",
+    part: "根及根茎类",
+    family: "百合科",
+    source: "百合科植物天门冬的干燥块根",
+    efficacy: "养阴润燥，清肺生津",
+    quantity: "2",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/天冬.jpg"
+  },
+  {
+    id: "G3122",
+    name: "天南星",
+    part: "根及根茎类",
+    family: "天南星科",
+    source: "天南星科天南星的干燥块茎",
+    efficacy: "燥湿化痰，祛风解痉，散结消肿",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/天南星.jpg"
+  },
+  {
+    id: "G3123",
+    name: "白芨",
+    part: "根及根茎类",
+    family: "兰科",
+    source: "兰科植物白及的干燥块茎",
+    efficacy: "收敛止血，消肿生肌",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/白芨.jpg"
+  },
+  {
+    id: "G3124",
+    name: "萱草根",
+    part: "根及根茎类",
+    family: "百合科",
+    source: "百合科植物萱草的根",
+    efficacy: "清热利尿，凉血止血",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/萱草根.jpg"
+  },
+  {
+    id: "G3125",
+    name: "知母",
+    part: "根及根茎类",
+    family: "桔梗科",
+    source: "桔梗科植物轮叶沙参的干燥根",
+    efficacy: "清热泻火，滋阴润燥",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/知母.jpg"
+  },
+  {
+    id: "G3126",
+    name: "禹白附",
+    part: "根及根茎类",
+    family: "天南星科",
+    source: "南星科植物独角莲的块茎",
+    efficacy: "祛风痰，定惊搐，解毒散结，止痛",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/禹白附.jpg"
+  },
+  {
+    id: "G3127",
+    name: "半夏",
+    part: "根及根茎类",
+    family: "天南星科",
+    source: "天南星科植物半夏的干燥块茎",
+    efficacy: "燥湿化痰，降逆止呕，消痞散结",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/半夏.jpg"
+  },
+  {
+    id: "G3128",
+    name: "三棱",
+    part: "根及根茎类",
+    family: "黑三棱科",
+    source: "黑三棱科植物黑三棱的干燥块茎",
+    efficacy: "破血行气，消积止痛",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/三棱.jpg"
+  },
+  {
+    id: "G3129",
+    name: "白附片",
+    part: "根及根茎类",
+    family: "天南星科",
+    source: "天南星科植物独角莲的干燥块茎",
+    efficacy: "祛风痰，定惊搐，解毒散结，止痛",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/白附片.jpg"
+  },
+  {
+    id: "G3130",
+    name: "鸢尾",
+    part: "根及根茎类",
+    family: "鸢尾科",
+    source: "鸢尾科植物鸢尾的根状茎",
+    efficacy: "清热解毒，祛风利湿，散瘀止痛",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/鸢尾.jpg"
+  },
+  {
+    id: "G3131",
+    name: "射干",
+    part: "根及根茎类",
+    family: "鸢尾科",
+    source: "鸢尾科植物射干的干燥根茎",
+    efficacy: "清热解毒，消痰，利咽",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/射干.jpg"
+  },
+  {
+    id: "G3132",
+    name: "缬草",
+    part: "根及根茎类",
+    family: "败酱科",
+    source: "败酱科植物缬草的根状茎",
+    efficacy: "安神，理气，止痛",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/缬草.jpg"
+  },
+  {
+    id: "G3133",
+    name: "八角莲",
+    part: "根及根茎类",
+    family: "小檗科",
+    source: "小檗科植物八角莲的根状茎",
+    efficacy: "清热解毒，活血化瘀，消肿止痛",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/八角莲.jpg"
+  },
+  {
+    id: "G3134",
+    name: "黄精",
+    part: "根及根茎类",
+    family: "百合科",
+    source: "百合科植物黄精的干燥根茎",
+    efficacy: "补气养阴，健脾，润肺，益肾",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/黄精.jpg"
+  },
+  {
+    id: "G3135",
+    name: "土牛膝",
+    part: "根及根茎类",
+    family: "苋科",
+    source: "苋科植物土膝的干燥根",
+    efficacy: "活血散瘀，清热解毒，利尿",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/土牛膝.jpg"
+  },
+  {
+    id: "G3136",
+    name: "菝葜",
+    part: "根及根茎类",
+    family: "百合科",
+    source: "百合科植物菝葜的根状茎",
+    efficacy: "祛风利湿，解毒散瘀",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/菝葜.jpg"
+  },
+  {
+    id: "G3137",
+    name: "玉竹",
+    part: "根及根茎类",
+    family: "百合科",
+    source: "百合科植物玉竹的干燥根茎",
+    efficacy: "养阴润燥，生津止渴",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/玉竹.jpg"
+  },
+  {
+    id: "G3138",
+    name: "香附",
+    part: "根及根茎类",
+    family: "莎草科",
+    source: "莎草科植物莎草的干燥根茎",
+    efficacy: "疏肝解郁，理气宽中，调经止痛",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/香附.jpg"
+  },
+  {
+    id: "G3139",
+    name: "土茯苓（草禹余粮）",
+    part: "根及根茎类",
+    family: "百合科",
+    source: "百合科植物光叶菝葜的根茎",
+    efficacy: "解毒，除湿，通利关节",
+    quantity: "2",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/土茯苓（草禹余粮）.jpg"
+  },
+  {
+    id: "G3140",
+    name: "干姜",
+    part: "根及根茎类",
+    family: "姜科",
+    source: "姜科植物姜的干燥根茎",
+    efficacy: "温中散寒，回阳通脉，温肺化饮",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/干姜.jpg"
+  },
+  {
+    id: "G3141",
+    name: "芦根",
+    part: "根及根茎类",
+    family: "禾本科",
+    source: "禾本科植物芦苇的根茎",
+    efficacy: "清热泻火，生津止渴，除烦，止呕，利尿",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/芦根.jpg"
+  },
+  {
+    id: "G3142",
+    name: "白茅根",
+    part: "根及根茎类",
+    family: "禾本科",
+    source: "禾本科植物白茅的干燥根茎",
+    efficacy: "凉血止血，清热利尿",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/白茅根.jpg"
+  },
+  {
+    id: "G3143",
+    name: "莪术",
+    part: "根及根茎类",
+    family: "姜科",
+    source: "姜科植物莪术的干燥根茎",
+    efficacy: "行气破血，消积止痛",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/莪术.jpg"
+  },
+  {
+    id: "G3144",
+    name: "石菖蒲",
+    part: "根及根茎类",
+    family: "天南星科",
+    source: "天南星科植物石菖蒲的根茎",
+    efficacy: "开窍豁痰，醒神益智，化湿开胃",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/石菖蒲.jpg"
+  },
+  {
+    id: "G3145",
+    name: "千年健",
+    part: "根及根茎类",
+    family: "天南星科",
+    source: "天南星科植物的干燥根茎",
+    efficacy: "祛风湿，壮筋骨，消肿止痛",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/千年健.jpg"
+  },
+  {
+    id: "G3146",
+    name: "炮姜",
+    part: "根及根茎类",
+    family: "姜科",
+    source: "姜科植物姜干燥根茎的炮制品",
+    efficacy: "温经止血，温中止痛",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/炮姜.jpg"
+  },
+  {
+    id: "G3147",
+    name: "高良姜",
+    part: "根及根茎类",
+    family: "姜科",
+    source: "姜科植物高良姜的根茎",
+    efficacy: "温胃止呕，散寒止痛",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/高良姜.jpg"
+  },
+  {
+    id: "G3148",
+    name: "山柰",
+    part: "根及根茎类",
+    family: "姜科",
+    source: "姜科植物山柰的干燥根茎",
+    efficacy: "行气温中，消食，止痛",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/山柰.jpg"
+  },
+  {
+    id: "G3149",
+    name: "姜黄",
+    part: "根及根茎类",
+    family: "姜科",
+    source: "姜科植物的干燥根茎",
+    efficacy: "破血行气，通经止痛",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/姜黄.jpg"
+  },
+  {
+    id: "G3150",
+    name: "薤白",
+    part: "根及根茎类",
+    family: "百合科",
+    source: "百合科植物小根蒜的干燥鳞茎",
+    efficacy: "通阳散结，行气导滞",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/薤白.jpg"
+  },
+  {
+    id: "G3151",
+    name: "小慈姑",
+    part: "根及根茎类",
+    family: "泽泻科",
+    source: "泽泻科植物慈菇的球茎",
+    efficacy: "清热解毒，润肺止咳",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/小慈姑.jpg"
+  },
+  {
+    id: "G3152",
+    name: "继木",
+    part: "根及根茎类",
+    family: "金缕梅科",
+    source: "金缕梅科植物继木的全株",
+    efficacy: "清热解毒，止血生肌",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/继木.jpg"
+  },
+  {
+    id: "G3153",
+    name: "雷公藤",
+    part: "根及根茎类",
+    family: "卫矛科",
+    source: "植物雷公藤的根，叶花及果",
+    efficacy: "祛风除湿，活血通络，消肿止痛，杀虫解毒",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/雷公藤.jpg"
+  },
+  {
+    id: "G3154",
+    name: "毛慈姑",
+    part: "根及根茎类",
+    family: "百合科",
+    source: "百合科植物老鸦瓣的鳞茎",
+    efficacy: "清热解毒，消肿散结",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/毛慈姑.jpg"
+  },
+  {
+    id: "G3155",
+    name: "浙贝母",
+    part: "根及根茎类",
+    family: "百合科",
+    source: "百合科植物浙贝母的干燥鳞茎",
+    efficacy: "清热化痰，散结解毒",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/浙贝母.jpg"
+  },
+  {
+    id: "G3156",
+    name: "胆南星",
+    part: "根及根茎类",
+    family: "天南星科",
+    source: "天南星干燥块茎的细粉与猪胆汁加工而成",
+    efficacy: "清热化痰，息风定惊",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/胆南星.jpg"
+  },
+  {
+    id: "G3157",
+    name: "百合",
+    part: "根及根茎类",
+    family: "百合科",
+    source: "百合科植物卷丹的干燥肉质鳞茎",
+    efficacy: "养阴润肺，清心安神",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/百合.jpg"
+  },
+  {
+    id: "G3158",
+    name: "红景天",
+    part: "根及根茎类",
+    family: "景天科",
+    source: "景天科植物红景天的全株",
+    efficacy: "益气活血，通脉平喘",
+    quantity: "3",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/红景天.jpg"
+  },
+  {
+    id: "G3159",
+    name: "海风藤",
+    part: "茎木类",
+    family: "胡椒科",
+    source: "胡椒科植物风藤的干燥藤茎",
+    efficacy: "祛风湿，通经络，止痹痛",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/海风藤.jpg"
+  },
+  {
+    id: "G3160",
+    name: "透骨草",
+    part: "茎木类",
+    family: "凤仙花科",
+    source: "凤仙花科植物凤仙花的茎",
+    efficacy: "祛风除湿，舒筋活血，解毒止痛",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/透骨草.jpg"
+  },
+  {
+    id: "G3161",
+    name: "生姜皮",
+    part: "皮类",
+    family: "姜科",
+    source: "姜科植物姜的根茎外皮",
+    efficacy: "利水消肿",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/生姜皮.jpg"
+  },
+  {
+    id: "G3162",
+    name: "三颗针",
+    part: "皮类",
+    family: "小檗科",
+    source: "小檗科植物的干燥根皮或茎皮",
+    efficacy: "清热燥湿，泻火解毒",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/三颗针.jpg"
+  },
+  {
+    id: "G3163",
+    name: "绣球花",
+    part: "叶类",
+    family: "虎耳草科",
+    source: "胡耳草科植物绣球花的叶",
+    efficacy: "清热解毒，抗疟",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/绣球花.jpg"
+  },
+  {
+    id: "G3164",
+    name: "臭梧桐",
+    part: "叶类",
+    family: "马鞭草科",
+    source: "臭梧桐的嫩枝及叶",
+    efficacy: "祛风除湿，平肝降压",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/臭梧桐.jpg"
+  },
+  {
+    id: "G3165",
+    name: "列当",
+    part: "全草类",
+    family: "列当科",
+    source: "列当科列当属植物列当的全草",
+    efficacy: "补肾壮阳，强筋骨，止带",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/列当.jpg"
+  },
+  {
+    id: "G3166",
+    name: "草苁蓉",
+    part: "全草类",
+    family: "列当科",
+    source: "列当科植物草苁蓉的全草",
+    efficacy: "补肾壮阳，润肠通便",
+    quantity: "1",
+    location: "玻璃柜3",
+    remark: "无",
+    imageUrl: "image/草苁蓉.jpg"
+  },
+  {
+    id: "G4167",
+    name: "麦芽",
+    part: "果实种子类",
+    family: "禾本科",
+    source: "禾本科植物大麦的成熟果实",
+    efficacy: "行气消食，健脾开胃，回乳消胀",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/麦芽.jpg"
+  },
+  {
+    id: "G4168",
+    name: "浮小麦",
+    part: "果实种子类",
+    family: "禾本科",
+    source: "禾本科植物小麦干瘪轻浮的颖果",
+    efficacy: "益气，固表，止汗",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/浮小麦.jpg"
+  },
+  {
+    id: "G4169",
+    name: "稻芽（谷芽）",
+    part: "果实种子类",
+    family: "禾本科",
+    source: "禾本科植物稻的成熟果实经发芽干燥",
+    efficacy: "消食和中，健脾开胃",
+    quantity: "2",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/稻芽（谷芽）.jpg"
+  },
+  {
+    id: "G4170",
+    name: "菟丝子",
+    part: "果实种子类",
+    family: "旋花科",
+    source: "旋花科植物菟丝子的干燥成熟种子",
+    efficacy: "补益肝肾，固精缩尿，安胎，明目，止泻",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/菟丝子.jpg"
+  },
+  {
+    id: "G4171",
+    name: "黑牵牛子",
+    part: "果实种子类",
+    family: "旋花科",
+    source: "旋花科植物裂叶牵牛的种子",
+    efficacy: "泻水通便，消痰涤饮，杀虫攻积",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/黑牵牛子.jpg"
+  },
+  {
+    id: "G4172",
+    name: "白牵牛子",
+    part: "果实种子类",
+    family: "旋花科",
+    source: "旋花科植物裂叶牵牛的种子",
+    efficacy: "泻水通便，消痰涤饮，杀虫攻积",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/白牵牛子.jpg"
+  },
+  {
+    id: "G4173",
+    name: "夏枯草",
+    part: "果实种子类",
+    family: "唇形科",
+    source: "唇形科植物夏枯草的果穗",
+    efficacy: "清肝泻火，明目，散结消肿",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/夏枯草.jpg"
+  },
+  {
+    id: "G4174",
+    name: "橘核",
+    part: "果实种子类",
+    family: "芸香科",
+    source: "芸香科植物橘类的种子",
+    efficacy: "理气，散结，止痛",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/橘核.jpg"
+  },
+  {
+    id: "G4175",
+    name: "木姜子",
+    part: "果实种子类",
+    family: "樟科",
+    source: "樟科植物木姜子的果实",
+    efficacy: "温中行气，燥湿健脾，解毒消肿",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/木姜子.jpg"
+  },
+  {
+    id: "G4176",
+    name: "毕澄茄",
+    part: "果实种子类",
+    family: "樟科",
+    source: "樟科植物山鸡椒的成熟果实",
+    efficacy: "温中散寒，行气止痛",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/毕澄茄.jpg"
+  },
+  {
+    id: "G4177",
+    name: "牛蒡子",
+    part: "果实种子类",
+    family: "菊科",
+    source: "菊科植物牛蒡的果实",
+    efficacy: "疏散风热，宣肺透疹，解毒利咽",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/牛蒡子.jpg"
+  },
+  {
+    id: "G4178",
+    name: "车前子",
+    part: "果实种子类",
+    family: "车前科",
+    source: "车前科植物车前的干燥种子",
+    efficacy: "清热利尿，渗湿通淋，明目，祛痰",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/车前子.jpg"
+  },
+  {
+    id: "G4179",
+    name: "栀子",
+    part: "果实种子类",
+    family: "茜草科",
+    source: "茜草科植物栀子的干燥成熟果实",
+    efficacy: "泻火除烦，清热利湿，凉血解毒",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/栀子.jpg"
+  },
+  {
+    id: "G4180",
+    name: "枳实",
+    part: "果实种子类",
+    family: "芸香科",
+    source: "芸香科植物酸橙的幼果",
+    efficacy: "破气消积，化痰散痞",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/枳实.jpg"
+  },
+  {
+    id: "G4181",
+    name: "吴茱萸",
+    part: "果实种子类",
+    family: "芸香科",
+    source: "芸香科植物吴茱萸的干燥近成熟果实",
+    efficacy: "散寒止痛，降逆止呕，助阳止泻",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/吴茱萸.jpg"
+  },
+  {
+    id: "G4182",
+    name: "小麦",
+    part: "果实种子类",
+    family: "禾本科",
+    source: "禾本科植物小麦的种子",
+    efficacy: "养心安神，除烦止渴",
+    quantity: "2",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/小麦.jpg"
+  },
+  {
+    id: "G4183",
+    name: "薏苡仁",
+    part: "果实种子类",
+    family: "禾本科",
+    source: "禾本科植物薏苡的种仁",
+    efficacy: "利水渗湿，健脾止泻，除痹，排脓，解毒散结",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/薏苡仁.jpg"
+  },
+  {
+    id: "G4184",
+    name: "巴豆",
+    part: "果实种子类",
+    family: "大戟科",
+    source: "大戟科植物巴豆的果实",
+    efficacy: "泻下冷积，逐水退肿，祛痰利咽，蚀疮杀虫",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/巴豆.jpg"
+  },
+  {
+    id: "G4185",
+    name: "马钱子",
+    part: "果实种子类",
+    family: "马钱科",
+    source: "马钱科植物马钱的干燥成熟种子",
+    efficacy: "通络止痛，散结消肿",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/马钱子.jpg"
+  },
+  {
+    id: "G4186",
+    name: "女贞子",
+    part: "果实种子类",
+    family: "木犀科",
+    source: "木犀科植物女贞的果实",
+    efficacy: "滋补肝肾，乌须明目",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/女贞子.jpg"
+  },
+  {
+    id: "G4187",
+    name: "黑枸杞",
+    part: "果实种子类",
+    family: "茄科",
+    source: "茄科植物黑果枸杞的成熟果实",
+    efficacy: "滋补肝肾，益精明目",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/黑枸杞.jpg"
+  },
+  {
+    id: "G4188",
+    name: "橘红",
+    part: "果实种子类",
+    family: "芸香科",
+    source: "芸香科植物化州柚的干燥果实",
+    efficacy: "理气宽中，燥湿化痰",
+    quantity: "2",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/橘红.jpg"
+  },
+  {
+    id: "G4189",
+    name: "香橼",
+    part: "果实种子类",
+    family: "芸香科",
+    source: "芸香科植物居然枸橼的干燥果实",
+    efficacy: "疏肝理气，宽中化痰",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/香橼.jpg"
+  },
+  {
+    id: "G4190",
+    name: "沙棘",
+    part: "果实种子类",
+    family: "胡颓子科",
+    source: "胡颓子科植物沙棘的干燥成熟果实",
+    efficacy: "止咳祛痰，消食化滞，活血散瘀",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/沙棘.jpg"
+  },
+  {
+    id: "G4191",
+    name: "青果",
+    part: "果实种子类",
+    family: "橄榄科",
+    source: "橄榄科植物的干燥成熟果实",
+    efficacy: "清热解毒，利咽，生津",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/青果.jpg"
+  },
+  {
+    id: "G4192",
+    name: "枸杞子",
+    part: "果实种子类",
+    family: "茄科",
+    source: "茄科植物枸杞的干燥成熟果实",
+    efficacy: "滋补肝肾，益精明目",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/枸杞子.jpg"
+  },
+  {
+    id: "G4193",
+    name: "蛇床子",
+    part: "果实种子类",
+    family: "伞形科",
+    source: "伞形科植物蛇床的干燥成熟果实",
+    efficacy: "燥湿祛风，杀虫止痒，温肾壮阳",
+    quantity: "2",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/蛇床子.jpg"
+  },
+  {
+    id: "G4194",
+    name: "小茴香",
+    part: "果实种子类",
+    family: "伞形科",
+    source: "伞形科植物茴香的干燥成熟果实",
+    efficacy: "散寒止痛，理气和胃",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/小茴香.jpg"
+  },
+  {
+    id: "G4195",
+    name: "花生衣",
+    part: "果实种子类",
+    family: "豆科",
+    source: "豆科植物落花生的种皮",
+    efficacy: "养血止血，散瘀消肿",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/花生衣.jpg"
+  },
+  {
+    id: "G4196",
+    name: "皂角",
+    part: "果实种子类",
+    family: "豆科",
+    source: "豆科植物皂荚的成熟果实",
+    efficacy: "祛痰开窍，散结消肿",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/皂角.jpg"
+  },
+  {
+    id: "G4197",
+    name: "槐角",
+    part: "果实种子类",
+    family: "豆科",
+    source: "豆科植物槐的干燥成熟果实",
+    efficacy: "清热泻火，凉血止血",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/槐角.jpg"
+  },
+  {
+    id: "G4198",
+    name: "白扁豆",
+    part: "果实种子类",
+    family: "豆科",
+    source: "豆科植物扁豆的干燥成熟种子",
+    efficacy: "健脾化湿，和中消暑",
+    quantity: "2",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/白扁豆.jpg"
+  },
+  {
+    id: "G4199",
+    name: "金樱子",
+    part: "果实种子类",
+    family: "蔷薇科",
+    source: "蔷薇科金樱子的干燥成熟果实",
+    efficacy: "固精缩尿，固崩止带，涩肠止泻",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/金樱子.jpg"
+  },
+  {
+    id: "G4200",
+    name: "苦杏仁",
+    part: "果实种子类",
+    family: "蔷薇科",
+    source: "蔷薇科植物山杏的干燥成熟种子",
+    efficacy: "降气止咳平喘，润肠通便",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/苦杏仁.jpg"
+  },
+  {
+    id: "G4201",
+    name: "桃仁",
+    part: "果实种子类",
+    family: "蔷薇科",
+    source: "蔷薇科植物桃的干燥成熟种子",
+    efficacy: "活血祛瘀，润肠通便，止咳平喘",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/桃仁.jpg"
+  },
+  {
+    id: "G4202",
+    name: "覆盆子",
+    part: "果实种子类",
+    family: "蔷薇科",
+    source: "蔷薇科植物覆盆子的干燥果实",
+    efficacy: "益肾固精缩尿，养肝明目",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/覆盆子.jpg"
+  },
+  {
+    id: "G4203",
+    name: "淡豆豉",
+    part: "果实种子类",
+    family: "豆科",
+    source: "豆科植物大豆的成熟种子发酵加工品",
+    efficacy: "解表，除烦，宣发郁热",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/淡豆豉.jpg"
+  },
+  {
+    id: "G4204",
+    name: "绿豆",
+    part: "果实种子类",
+    family: "豆科",
+    source: "豆科植物绿豆的种子",
+    efficacy: "清热解毒，消暑，利水",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/绿豆.jpg"
+  },
+  {
+    id: "G4205",
+    name: "绿豆衣",
+    part: "果实种子类",
+    family: "豆科",
+    source: "豆科植物的种皮",
+    efficacy: "清热解毒，消暑生津",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/绿豆衣.jpg"
+  },
+  {
+    id: "G4206",
+    name: "山楂",
+    part: "果实种子类",
+    family: "蔷薇科",
+    source: "蔷薇科植物山楂的果实",
+    efficacy: "消食健胃，行气散瘀，化浊降脂",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/山楂.jpg"
+  },
+  {
+    id: "G4207",
+    name: "木瓜",
+    part: "果实种子类",
+    family: "蔷薇科",
+    source: "木通科植物木瓜的干燥果实",
+    efficacy: "舒筋活络，和胃化湿",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/木瓜.jpg"
+  },
+  {
+    id: "G4208",
+    name: "白芥子",
+    part: "果实种子类",
+    family: "十字花科",
+    source: "十字花科植物白芥的种子",
+    efficacy: "温肺豁痰利气，散结通络止痛",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/白芥子.jpg"
+  },
+  {
+    id: "G4209",
+    name: "莱菔子",
+    part: "果实种子类",
+    family: "十字花科",
+    source: "十字花科植物萝卜的干燥成熟种子",
+    efficacy: "消食除胀，降气化痰",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/莱菔子.jpg"
+  },
+  {
+    id: "G4210",
+    name: "葶苈子",
+    part: "果实种子类",
+    family: "十字花科",
+    source: "十字花科植物独行菜的种子",
+    efficacy: "泻肺平喘，行水消肿",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/葶苈子.jpg"
+  },
+  {
+    id: "G4211",
+    name: "葫芦巴",
+    part: "果实种子类",
+    family: "豆科",
+    source: "豆科植物胡芦巴的干燥成熟种子",
+    efficacy: "温肾助阳，散寒止痛",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/葫芦巴.jpg"
+  },
+  {
+    id: "G4212",
+    name: "补骨脂",
+    part: "果实种子类",
+    family: "豆科",
+    source: "豆科植物补骨脂的种子",
+    efficacy: "温肾助阳，纳气平喘，温脾止泻",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/补骨脂.jpg"
+  },
+  {
+    id: "G4213",
+    name: "决明子",
+    part: "果实种子类",
+    family: "豆科",
+    source: "豆科植物决明的干燥成熟种子",
+    efficacy: "清热明目，润肠通便",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/决明子.jpg"
+  },
+  {
+    id: "G4214",
+    name: "大豆",
+    part: "果实种子类",
+    family: "豆科",
+    source: "豆科植物大豆的黄色种子",
+    efficacy: "健脾宽中，润燥消水",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/大豆.jpg"
+  },
+  {
+    id: "G4215",
+    name: "大豆黄卷",
+    part: "果实种子类",
+    family: "豆科",
+    source: "豆科植物大豆的种子发芽后晒干而得",
+    efficacy: "清热解表，利湿通淋",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/大豆黄卷.jpg"
+  },
+  {
+    id: "G4216",
+    name: "刀豆",
+    part: "果实种子类",
+    family: "豆科",
+    source: "豆科植物刀豆的成熟果实",
+    efficacy: "温中下气，止呃",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/刀豆.jpg"
+  },
+  {
+    id: "G4217",
+    name: "沙苑子",
+    part: "果实种子类",
+    family: "豆科",
+    source: "豆科植物扁茎黄芪的干燥成熟种子",
+    efficacy: "补肾助阳，固精缩尿，养肝明目",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/沙苑子.jpg"
+  },
+  {
+    id: "G4218",
+    name: "肉豆蔻",
+    part: "果实种子类",
+    family: "肉豆蔻科",
+    source: "肉豆蔻科植物肉豆蔻的干燥种仁",
+    efficacy: "温中行气，涩肠止泻",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/肉豆蔻.jpg"
+  },
+  {
+    id: "G4219",
+    name: "乌梅",
+    part: "果实种子类",
+    family: "蔷薇科",
+    source: "蔷薇科植物梅的干燥近成熟果实",
+    efficacy: "敛肺，涩肠，生津，安蛔",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/乌梅.jpg"
+  },
+  {
+    id: "G4220",
+    name: "五味子",
+    part: "果实种子类",
+    family: "木兰科",
+    source: "木兰科植物五味子的干燥成熟果实",
+    efficacy: "收敛固涩，益气生津，补肾宁心",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/五味子.jpg"
+  },
+  {
+    id: "G4221",
+    name: "郁李仁",
+    part: "果实种子类",
+    family: "蔷薇科",
+    source: "蔷薇科植物欧李的种子",
+    efficacy: "润肠通便，下气利水",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/郁李仁.jpg"
+  },
+  {
+    id: "G4222",
+    name: "地肤子",
+    part: "果实种子类",
+    family: "藜科",
+    source: "藜科植物地肤的干燥成熟果实",
+    efficacy: "清热利湿，祛风止痒",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/地肤子.jpg"
+  },
+  {
+    id: "G4223",
+    name: "青葙子",
+    part: "果实种子类",
+    family: "苋科",
+    source: "苋科植物青葙的干燥成熟种子",
+    efficacy: "清肝泻火，明目退翳",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/青葙子.jpg"
+  },
+  {
+    id: "G4224",
+    name: "橘络",
+    part: "皮类",
+    family: "芸香科",
+    source: "芸香科植物菊的果皮内的筋络",
+    efficacy: "通络，理气，化痰",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/橘络.jpg"
+  },
+  {
+    id: "G4225",
+    name: "青皮",
+    part: "皮类",
+    family: "芸香科",
+    source: "芸香科植物橘的干燥幼果皮",
+    efficacy: "疏肝破气，消积化滞",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/青皮.jpg"
+  },
+  {
+    id: "G4226",
+    name: "陈皮",
+    part: "皮类",
+    family: "芸香科",
+    source: "芸香科植物橘及成熟果皮",
+    efficacy: "理气健脾，燥湿化痰",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/陈皮.jpg"
+  },
+  {
+    id: "G4227",
+    name: "大腹皮",
+    part: "皮类",
+    family: "棕榈科",
+    source: "棕榈科植物槟榔的干燥果皮",
+    efficacy: "行气宽中，行水消肿",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/大腹皮.jpg"
+  },
+  {
+    id: "G4228",
+    name: "花椒",
+    part: "皮类",
+    family: "芸香科",
+    source: "芸香科植物花椒的干燥成熟果皮",
+    efficacy: "温中止痛，杀虫止痒",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/花椒.jpg"
+  },
+  {
+    id: "G4229",
+    name: "橘皮",
+    part: "皮类",
+    family: "芸香科",
+    source: "芸香科植物橘及成熟果皮",
+    efficacy: "理气健脾，燥湿化痰",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/橘皮.jpg"
+  },
+  {
+    id: "G4230",
+    name: "罂粟壳",
+    part: "皮类",
+    family: "罂粟科",
+    source: "植物罂粟的干燥成熟果壳",
+    efficacy: "敛肺，涩肠，止痛",
+    quantity: "1",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/罂粟壳.jpg"
+  },
+  {
+    id: "G4231",
+    name: "曼陀罗（洋金花）",
+    part: "花类",
+    family: "茄科",
+    source: "茄科植物白曼陀罗的干燥花",
+    efficacy: "平喘止咳，解痉定痛",
+    quantity: "3（有2在左墙架3）",
+    location: "玻璃柜4",
+    remark: "无",
+    imageUrl: "image/曼陀罗（洋金花）.jpg"
+  },
+  {
+    id: "G5232",
+    name: "锦灯笼",
+    part: "果实及种子类",
+    family: "茄科",
+    source: "茄科植物锦灯笼的干燥宿萼",
+    efficacy: "清热解毒，利咽化痰，利尿",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/锦灯笼.jpg"
+  },
+  {
+    id: "G5233",
+    name: "苦豆子",
+    part: "果实及种子类",
+    family: "豆科",
+    source: "豆科植物苦豆子的果实",
+    efficacy: "清热燥湿，止痛，杀虫",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/苦豆子.jpg"
+  },
+  {
+    id: "G5234",
+    name: "泡桐果",
+    part: "果实及种子类",
+    family: "玄参科",
+    source: "玄参科植物泡桐的果实",
+    efficacy: "化痰止咳，平喘，祛风止痛",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/泡桐果.jpg"
+  },
+  {
+    id: "G5235",
+    name: "褚实子",
+    part: "果实及种子类",
+    family: "桑科",
+    source: "桑科植物构树的干燥成熟果实",
+    efficacy: "滋肾，清肝，明目，利尿",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/褚实子.jpg"
+  },
+  {
+    id: "G5236",
+    name: "荜芨",
+    part: "果实及种子类",
+    family: "胡椒科",
+    source: "胡椒科植物荜茇的干燥近成熟果穗",
+    efficacy: "温中散寒，下气止痛",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/荜芨.jpg"
+  },
+  {
+    id: "G5237",
+    name: "丝瓜",
+    part: "果实及种子类",
+    family: "葫芦科",
+    source: "葫芦科植物丝瓜的成熟果实",
+    efficacy: "清热化痰，凉血解毒",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/丝瓜.jpg"
+  },
+  {
+    id: "G5238",
+    name: "丝瓜子",
+    part: "果实及种子类",
+    family: "葫芦科",
+    source: "葫芦科植物丝瓜的种子",
+    efficacy: "清热，利水，通便，驱虫",
+    quantity: "2",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/丝瓜子.jpg"
+  },
+  {
+    id: "G5239",
+    name: "瓜蒂",
+    part: "果实及种子类",
+    family: "葫芦科",
+    source: "葫芦科植物甜瓜的果梗",
+    efficacy: "涌吐痰食，祛湿退黄",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/瓜蒂.jpg"
+  },
+  {
+    id: "G5240",
+    name: "千金子（续随子）",
+    part: "果实及种子类",
+    family: "大戟科",
+    source: "大戟科植物续随子的种子",
+    efficacy: "泻下逐水，破血消癥",
+    quantity: "2",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/千金子（续随子）.jpg"
+  },
+  {
+    id: "G5241",
+    name: "苍耳",
+    part: "果实及种子类",
+    family: "菊科",
+    source: "菊科植物苍耳的带总苞的果实",
+    efficacy: "散风寒，通鼻窍，祛风湿，止痛",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/苍耳.jpg"
+  },
+  {
+    id: "G5242",
+    name: "砂仁壳",
+    part: "果实及种子类",
+    family: "姜科",
+    source: "姜科植物阳春砂的成熟果实的果壳",
+    efficacy: "化湿开胃，温脾止泻，理气安胎",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/砂仁壳.jpg"
+  },
+  {
+    id: "G5243",
+    name: "南鹤虱",
+    part: "果实及种子类",
+    family: "伞形科",
+    source: "伞形科植物野胡萝卜的干燥成熟果实",
+    efficacy: "杀虫消积",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/南鹤虱.jpg"
+  },
+  {
+    id: "G5244",
+    name: "八角茴香",
+    part: "果实及种子类",
+    family: "木兰科",
+    source: "木兰科植物八角茴香的果实",
+    efficacy: "温阳散寒，理气止痛",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/八角茴香.jpg"
+  },
+  {
+    id: "G5245",
+    name: "寻骨风",
+    part: "果实及种子类",
+    family: "马兜铃科",
+    source: "马兜铃科植物寻骨风的果实",
+    efficacy: "祛风通络，止痛",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/寻骨风.jpg"
+  },
+  {
+    id: "G5246",
+    name: "天仙子（莨菪子）",
+    part: "果实及种子类",
+    family: "茄科",
+    source: "茄科植物莨菪的干燥成熟种子",
+    efficacy: "解痉止痛，平喘，安神",
+    quantity: "2",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/天仙子（莨菪子）.jpg"
+  },
+  {
+    id: "G5247",
+    name: "天葵子",
+    part: "果实及种子类",
+    family: "秋海棠科",
+    source: "秋海棠科植物天葵的种子",
+    efficacy: "清热解毒，消肿散结",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/天葵子.jpg"
+  },
+  {
+    id: "G5248",
+    name: "火麻仁",
+    part: "果实及种子类",
+    family: "桑科",
+    source: "桑科植物大麻的果实",
+    efficacy: "润肠通便",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/火麻仁.jpg"
+  },
+  {
+    id: "G5249",
+    name: "马兜铃",
+    part: "果实及种子类",
+    family: "马兜铃科",
+    source: "马兜铃科植物绵毛马兜铃的果实",
+    efficacy: "清肺降气，止咳平喘，清肠消痔",
+    quantity: "2",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/马兜铃.jpg"
+  },
+  {
+    id: "G5250",
+    name: "胡颓子",
+    part: "果实及种子类",
+    family: "胡颓子科",
+    source: "胡颓子科植物胡颓子的根叶，果实",
+    efficacy: "祛风利湿，止咳平喘，健脾消食",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/胡颓子.jpg"
+  },
+  {
+    id: "G5251",
+    name: "胡椒",
+    part: "果实及种子类",
+    family: "胡椒科",
+    source: "胡椒科植物胡椒的干燥成熟果实",
+    efficacy: "温中散寒，下气消痰",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/胡椒.jpg"
+  },
+  {
+    id: "G5252",
+    name: "茺蔚子",
+    part: "果实及种子类",
+    family: "唇形科",
+    source: "唇形科植物益母草的干燥成熟果实",
+    efficacy: "活血调经，清肝明目",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/茺蔚子.jpg"
+  },
+  {
+    id: "G5253",
+    name: "木蝴蝶",
+    part: "果实及种子类",
+    family: "紫葳科",
+    source: "紫葳科植物木蝴蝶的干燥成熟种子",
+    efficacy: "清肺利咽，疏肝和胃",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/木蝴蝶.jpg"
+  },
+  {
+    id: "G5254",
+    name: "大风子",
+    part: "果实及种子类",
+    family: "大风子科",
+    source: "大风子科植物大风子的成熟种子",
+    efficacy: "祛风燥湿，攻毒杀虫",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/大风子.jpg"
+  },
+  {
+    id: "G5255",
+    name: "急性子",
+    part: "果实及种子类",
+    family: "凤仙花科",
+    source: "凤仙花科植物凤仙花的干燥成熟种子",
+    efficacy: "破血软坚，消积",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/急性子.jpg"
+  },
+  {
+    id: "G5256",
+    name: "丝瓜络",
+    part: "果实及种子类",
+    family: "葫芦科",
+    source: "葫芦科植物丝瓜的成熟果实的维管束",
+    efficacy: "祛风，通络，活血，下乳",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/丝瓜络.jpg"
+  },
+  {
+    id: "G5257",
+    name: "罗汉果",
+    part: "果实及种子类",
+    family: "葫芦科",
+    source: "葫芦科植物罗汉果的干燥果实",
+    efficacy: "清热润肺，利咽开音，滑肠通便",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/罗汉果.jpg"
+  },
+  {
+    id: "G5258",
+    name: "南瓜子",
+    part: "果实及种子类",
+    family: "葫芦科",
+    source: "葫芦科植物南瓜的种子",
+    efficacy: "杀虫",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/南瓜子.jpg"
+  },
+  {
+    id: "G5259",
+    name: "冬瓜皮",
+    part: "果实及种子类",
+    family: "葫芦科",
+    source: "葫芦科植物冬瓜的外层果皮",
+    efficacy: "利尿消肿",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/冬瓜皮.jpg"
+  },
+  {
+    id: "G5260",
+    name: "蔓荆子",
+    part: "果实及种子类",
+    family: "马鞭草科",
+    source: "马鞭草科植物蔓荆的果实",
+    efficacy: "疏散风热，清利头目",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/蔓荆子.jpg"
+  },
+  {
+    id: "G5261",
+    name: "无花果",
+    part: "果实及种子类",
+    family: "桑科",
+    source: "桑科植物无花果的果实",
+    efficacy: "清热生津，健脾开胃，解毒消肿",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/无花果.jpg"
+  },
+  {
+    id: "G5262",
+    name: "莲子心",
+    part: "果实及种子类",
+    family: "睡莲科",
+    source: "睡莲科植物莲的种子胚根",
+    efficacy: "清心安神，交通心肾，涩精止血",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/莲子心.jpg"
+  },
+  {
+    id: "G5263",
+    name: "松子",
+    part: "果实及种子类",
+    family: "松科",
+    source: "松子松科植物红松的种子",
+    efficacy: "润燥滑肠，润肺止咳",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/松子.jpg"
+  },
+  {
+    id: "G5264",
+    name: "辣椒",
+    part: "果实及种子类",
+    family: "茄科",
+    source: "茄科植物辣椒的果实",
+    efficacy: "温中散寒，开胃消食",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/辣椒.jpg"
+  },
+  {
+    id: "G5265",
+    name: "喜树",
+    part: "果实及种子类",
+    family: "珙桐科",
+    source: "珙桐科植物喜树的果实",
+    efficacy: "清热解毒，散结消癥",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/喜树.jpg"
+  },
+  {
+    id: "G5266",
+    name: "川楝子",
+    part: "果实及种子类",
+    family: "楝科",
+    source: "植物金铃子的干燥成熟果实",
+    efficacy: "疏肝泄热，行气止痛，杀虫",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/川楝子.jpg"
+  },
+  {
+    id: "G5267",
+    name: "蓖麻子",
+    part: "果实及种子类",
+    family: "大戟科",
+    source: "大戟科植物蓖麻的种子",
+    efficacy: "消肿拔毒，泻下通滞",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/蓖麻子.jpg"
+  },
+  {
+    id: "G5268",
+    name: "黄荆",
+    part: "果实及种子类",
+    family: "马鞭草科",
+    source: "马鞭草科植物黄荆的果实、根茎、叶",
+    efficacy: "祛风解表，止咳平喘，理气止痛",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/黄荆.jpg"
+  },
+  {
+    id: "G5269",
+    name: "石榴皮",
+    part: "果实及种子类",
+    family: "石榴科",
+    source: "石榴科植物石榴的干燥果皮",
+    efficacy: "涩肠止泻，止血，驱虫",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/石榴皮.jpg"
+  },
+  {
+    id: "G5270",
+    name: "桑葚",
+    part: "果实及种子类",
+    family: "桑科",
+    source: "桑科植物桑的干燥果穗",
+    efficacy: "滋阴补血，生津润燥",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/桑葚.jpg"
+  },
+  {
+    id: "G5271",
+    name: "柿蒂",
+    part: "果实及种子类",
+    family: "柿树科",
+    source: "柿树科植物柿的干燥宿萼",
+    efficacy: "降逆止呃",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/柿蒂.jpg"
+  },
+  {
+    id: "G5272",
+    name: "使君子",
+    part: "果实及种子类",
+    family: "使君子科",
+    source: "使君子科植物的干燥成熟果实",
+    efficacy: "杀虫消积",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/使君子.jpg"
+  },
+  {
+    id: "G5273",
+    name: "莲子",
+    part: "果实及种子类",
+    family: "睡莲科",
+    source: "植物莲的干燥成熟种子",
+    efficacy: "补脾止泻，益肾涩精，养心安神",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/莲子.jpg"
+  },
+  {
+    id: "G5274",
+    name: "榧子",
+    part: "果实及种子类",
+    family: "红豆杉科",
+    source: "红豆杉科植物榧的干燥成熟种子",
+    efficacy: "杀虫消积，润肺止咳，润肠通便",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/榧子.jpg"
+  },
+  {
+    id: "G5275",
+    name: "胖大海",
+    part: "果实及种子类",
+    family: "梧桐科",
+    source: "梧桐科植物胖大海的干燥成熟种子",
+    efficacy: "清热润肺，利咽开音，润肠通便",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/胖大海.jpg"
+  },
+  {
+    id: "G5276",
+    name: "冬瓜子",
+    part: "果实及种子类",
+    family: "葫芦科",
+    source: "葫芦科植物冬瓜的种子",
+    efficacy: "清肺化痰，利湿排脓",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/冬瓜子.jpg"
+  },
+  {
+    id: "G5277",
+    name: "枣",
+    part: "果实及种子类",
+    family: "鼠李科",
+    source: "鼠李科植物枣的干燥成熟果实",
+    efficacy: "补中益气，养血安神",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/枣.jpg"
+  },
+  {
+    id: "G5278",
+    name: "韭菜子",
+    part: "果实及种子类",
+    family: "百合科",
+    source: "百合科植物韭菜的干燥成熟种子",
+    efficacy: "温补肝肾，壮阳固精",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/韭菜子.jpg"
+  },
+  {
+    id: "G5279",
+    name: "橄榄果",
+    part: "果实及种子类",
+    family: "橄榄科",
+    source: "橄榄科植物橄榄的果实",
+    efficacy: "清热解毒，利咽，生津",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/橄榄果.jpg"
+  },
+  {
+    id: "G5280",
+    name: "白果",
+    part: "果实及种子类",
+    family: "银杏科",
+    source: "银杏科植物银杏的干燥成熟种子",
+    efficacy: "敛肺定喘，止带缩尿",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/白果.jpg"
+  },
+  {
+    id: "G5281",
+    name: "益智仁",
+    part: "果实及种子类",
+    family: "姜科",
+    source: "姜科植物益智的果实",
+    efficacy: "暖肾固精缩尿，温脾止泻摄唾",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/益智仁.jpg"
+  },
+  {
+    id: "G5282",
+    name: "豆蔻壳",
+    part: "果实及种子类",
+    family: "姜科",
+    source: "姜科植物白豆蔻的干燥成熟果实的果壳",
+    efficacy: "化湿开胃，温中止呕，行气宽中",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/豆蔻壳.jpg"
+  },
+  {
+    id: "G5283",
+    name: "核桃仁",
+    part: "果实及种子类",
+    family: "胡桃科",
+    source: "胡桃科植物胡桃的干燥成熟种子",
+    efficacy: "补肾，温肺，润肠",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/核桃仁.jpg"
+  },
+  {
+    id: "G5284",
+    name: "诃子肉",
+    part: "果实及种子类",
+    family: "使君子科",
+    source: "使君子科植物诃子的干燥成熟果实",
+    efficacy: "涩肠止泻，敛肺止咳，降火利咽",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/诃子肉.jpg"
+  },
+  {
+    id: "G5285",
+    name: "枳棋子",
+    part: "果实及种子类",
+    family: "鼠李科",
+    source: "鼠李科植物枳棋的干燥成熟果实",
+    efficacy: "利水消肿，解酒毒",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/枳棋子.jpg"
+  },
+  {
+    id: "G5286",
+    name: "冬葵子",
+    part: "果实及种子类",
+    family: "锦葵科",
+    source: "锦葵科植物冬葵的干燥种子",
+    efficacy: "清热利尿，消肿",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/冬葵子.jpg"
+  },
+  {
+    id: "G5287",
+    name: "小果蔷薇",
+    part: "果实及种子类",
+    family: "蔷薇科",
+    source: "蔷薇科植物小果蔷薇的果实",
+    efficacy: "活血通络，收敛固脱",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/小果蔷薇.jpg"
+  },
+  {
+    id: "G5288",
+    name: "黑芝麻",
+    part: "果实及种子类",
+    family: "脂麻科",
+    source: "脂麻科植物脂麻的干燥成熟种子",
+    efficacy: "补肝肾，益精血，润肠燥",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/黑芝麻.jpg"
+  },
+  {
+    id: "G5289",
+    name: "芡实",
+    part: "果实及种子类",
+    family: "睡莲科",
+    source: "睡莲科植物芡的干燥成熟种仁",
+    efficacy: "益肾固精，补脾止泻，除湿止带",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/芡实.jpg"
+  },
+  {
+    id: "G5290",
+    name: "母丁香",
+    part: "果实及种子类",
+    family: "桃金娘科",
+    source: "桃金娘科植物丁香的果实",
+    efficacy: "温中散寒，降逆止呕",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/母丁香.jpg"
+  },
+  {
+    id: "G5291",
+    name: "龙眼肉",
+    part: "果实及种子类",
+    family: "无患子科",
+    source: "患子科植物龙眼的假种皮",
+    efficacy: "补益心脾，养血安神",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/龙眼肉.jpg"
+  },
+  {
+    id: "G5292",
+    name: "灯笼果",
+    part: "果实及种子类",
+    family: "虎耳草科",
+    source: "虎耳草科植物山麻子的果实",
+    efficacy: "清热解毒，利咽化痰",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/灯笼果.jpg"
+  },
+  {
+    id: "G5293",
+    name: "红豆蔻",
+    part: "果实及种子类",
+    family: "姜科",
+    source: "姜科植物大高良姜的果实",
+    efficacy: "温中散寒，行气止痛，燥湿消食",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/红豆蔻.jpg"
+  },
+  {
+    id: "G5294",
+    name: "草豆蔻",
+    part: "果实及种子类",
+    family: "姜科",
+    source: "姜科植物草豆蔻的近成熟种子",
+    efficacy: "燥湿行气，温中止呕",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/草豆蔻.jpg"
+  },
+  {
+    id: "G5295",
+    name: "草果",
+    part: "果实及种子类",
+    family: "姜科",
+    source: "姜科植物草果的果实",
+    efficacy: "燥湿温中，截疟除痰",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/草果.jpg"
+  },
+  {
+    id: "G5296",
+    name: "砂仁",
+    part: "果实及种子类",
+    family: "姜科",
+    source: "姜科植物砂仁的果实或种子",
+    efficacy: "化湿开胃，温脾止泻，理气安胎",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/砂仁.jpg"
+  },
+  {
+    id: "G5297",
+    name: "王不留行",
+    part: "果实及种子类",
+    family: "石竹科",
+    source: "石竹科植物麦蓝菜的干燥成熟种子",
+    efficacy: "活血通经，下乳消肿，利尿通淋",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/王不留行.jpg"
+  },
+  {
+    id: "G5298",
+    name: "酸枣仁",
+    part: "果实及种子类",
+    family: "鼠李科",
+    source: "鼠李科植物酸枣的干燥成熟种子",
+    efficacy: "养心补肝，宁心安神，敛汗，生津",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/酸枣仁.jpg"
+  },
+  {
+    id: "G5299",
+    name: "路路通",
+    part: "果实及种子类",
+    family: "金缕梅科",
+    source: "金缕梅科植物的干燥成熟果序",
+    efficacy: "祛风活络，利水通经",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/路路通.jpg"
+  },
+  {
+    id: "G5300",
+    name: "鼠李",
+    part: "果实及种子类",
+    family: "鼠李科",
+    source: "鼠李科植物的树皮和果实",
+    efficacy: "清热利湿，消积通便",
+    quantity: "1",
+    location: "玻璃柜5",
+    remark: "无",
+    imageUrl: "image/鼠李.jpg"
+  },
+  {
+    id: "T1301",
+    name: "芦荟",
+    part: "叶类",
+    family: "百合科",
+    source: "百合科芦荟的汁液浓缩干燥物",
+    efficacy: "清肝热，通便",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/芦荟.jpg"
+  },
+  {
+    id: "T1302",
+    name: "番泻叶",
+    part: "叶类",
+    family: "豆科",
+    source: "豆科植物狭叶番泻的小叶",
+    efficacy: "泻热行滞，通便，利水",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/番泻叶.jpg"
+  },
+  {
+    id: "T1303",
+    name: "苏铁",
+    part: "叶类",
+    family: "苏铁科",
+    source: "苏铁科植物苏铁的叶，根，花及种子",
+    efficacy: "平肝，活血，解毒",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/苏铁.jpg"
+  },
+  {
+    id: "T1304",
+    name: "桑叶",
+    part: "叶类",
+    family: "桑科",
+    source: "桑科植物桑的干燥叶",
+    efficacy: "疏散风热，清肺润燥，清肝明目",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/桑叶.jpg"
+  },
+  {
+    id: "T1305",
+    name: "艾叶",
+    part: "叶类",
+    family: "菊科",
+    source: "菊科植物艾的干燥叶",
+    efficacy: "温经止血，散寒止痛，祛湿止痒",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/艾叶.jpg"
+  },
+  {
+    id: "T1306",
+    name: "罗布麻",
+    part: "叶类",
+    family: "夹竹桃科",
+    source: "夹竹桃科植物罗布麻的叶子",
+    efficacy: "平肝安神，清热利水",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/罗布麻.jpg"
+  },
+  {
+    id: "T1307",
+    name: "石楠",
+    part: "叶类",
+    family: "蔷薇科",
+    source: "蔷薇科植物石楠的干燥叶",
+    efficacy: "祛风通络，益肾气",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/石楠.jpg"
+  },
+  {
+    id: "T1308",
+    name: "枇杷叶",
+    part: "叶类",
+    family: "蔷薇科",
+    source: "蔷薇科植物枇杷的干燥叶",
+    efficacy: "清肺止咳，降逆止呕",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/枇杷叶.jpg"
+  },
+  {
+    id: "T1309",
+    name: "胡颓子叶",
+    part: "叶类",
+    family: "胡颓子科",
+    source: "胡颓子科植物胡颓子的叶片",
+    efficacy: "止咳平喘，止血，解毒",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/胡颓子叶.jpg"
+  },
+  {
+    id: "T1310",
+    name: "桉叶",
+    part: "叶类",
+    family: "桃金娘科",
+    source: "桃金娘科植物蓝桉的叶",
+    efficacy: "疏风解表，清热解毒，祛痰止咳",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/桉叶.jpg"
+  },
+  {
+    id: "T1311",
+    name: "荷叶",
+    part: "叶类",
+    family: "睡莲科",
+    source: "睡莲科植物莲的叶",
+    efficacy: "清暑化湿，升发清阳，凉血止血",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/荷叶.jpg"
+  },
+  {
+    id: "T1312",
+    name: "莲梗",
+    part: "叶类",
+    family: "睡莲科",
+    source: "睡莲科植物莲的干燥叶柄",
+    efficacy: "清热解暑，通络",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/莲梗.jpg"
+  },
+  {
+    id: "T1313",
+    name: "忍冬藤",
+    part: "茎木类",
+    family: "忍冬科",
+    source: "忍冬科植物忍冬的干燥茎枝",
+    efficacy: "清热解毒，疏风通络",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/忍冬藤.jpg"
+  },
+  {
+    id: "T1314",
+    name: "水柏枝",
+    part: "茎木类",
+    family: "柽柳科",
+    source: "柽柳科植物水柏枝独幼枝",
+    efficacy: "祛风除湿，解毒",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/水柏枝.jpg"
+  },
+  {
+    id: "T1315",
+    name: "天仙藤",
+    part: "茎木类",
+    family: "茄科",
+    source: "茄科植物莨菪的茎",
+    efficacy: "行气活血，利水消肿",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/天仙藤.jpg"
+  },
+  {
+    id: "T1316",
+    name: "卫矛（鬼箭羽）",
+    part: "茎木类",
+    family: "卫矛科",
+    source: "卫矛科植物卫矛的具翅状物的枝条",
+    efficacy: "破血通经，解毒消肿",
+    quantity: "2",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/卫矛（鬼箭羽）.jpg"
+  },
+  {
+    id: "T1317",
+    name: "桑寄生",
+    part: "茎木类",
+    family: "桑寄生科",
+    source: "桑寄生科植物桑寄生的干燥带叶茎枝",
+    efficacy: "祛风湿，补肝肾，强筋骨，安胎元",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/桑寄生.jpg"
+  },
+  {
+    id: "T1318",
+    name: "夜交藤",
+    part: "茎木类",
+    family: "蓼科",
+    source: "蓼科植物何首乌的藤茎",
+    efficacy: "养心安神，祛风通络",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/夜交藤.jpg"
+  },
+  {
+    id: "T1319",
+    name: "小蘗",
+    part: "茎木类",
+    family: "小檗科",
+    source: "小蘗科植物小蘗的根茎枝",
+    efficacy: "清热燥湿，泻火解毒",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/小蘗.jpg"
+  },
+  {
+    id: "T1320",
+    name: "松节",
+    part: "茎木类",
+    family: "松科",
+    source: "松科植物的枝干的结节",
+    efficacy: "祛风除湿，活络止痛",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/松节.jpg"
+  },
+  {
+    id: "T1321",
+    name: "木通",
+    part: "茎木类",
+    family: "木通科",
+    source: "木通科植物木通的木质茎",
+    efficacy: "利尿通淋，清心除烦，通经下乳",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/木通.jpg"
+  },
+  {
+    id: "T1322",
+    name: "桂枝",
+    part: "茎木类",
+    family: "樟科",
+    source: "樟科肉桂的干燥嫩枝",
+    efficacy: "发汗解肌，温通经脉，助阳化气",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/桂枝.jpg"
+  },
+  {
+    id: "T1323",
+    name: "桑枝",
+    part: "茎木类",
+    family: "桑科",
+    source: "桑科植物桑的干燥嫩枝",
+    efficacy: "祛风湿，利关节",
+    quantity: "2",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/桑枝.jpg"
+  },
+  {
+    id: "T1324",
+    name: "地骨皮",
+    part: "皮类",
+    family: "茄科",
+    source: "茄科植物枸杞的根皮",
+    efficacy: "凉血除蒸，清肺降火",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/地骨皮.jpg"
+  },
+  {
+    id: "T1325",
+    name: "苦楝皮",
+    part: "皮类",
+    family: "楝科",
+    source: "楝科植物川楝的干燥树皮",
+    efficacy: "杀虫，疗癣",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/苦楝皮.jpg"
+  },
+  {
+    id: "T1326",
+    name: "海桐皮",
+    part: "皮类",
+    family: "豆科",
+    source: "豆科植物刺桐的干皮",
+    efficacy: "祛风湿，通经络，杀虫止痒",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/海桐皮.jpg"
+  },
+  {
+    id: "T1327",
+    name: "桑白皮",
+    part: "皮类",
+    family: "桑科",
+    source: "桑科植物桑的干燥根皮",
+    efficacy: "泻肺平喘，利水消肿",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/桑白皮.jpg"
+  },
+  {
+    id: "T1328",
+    name: "秦皮",
+    part: "皮类",
+    family: "木犀科",
+    source: "木犀科白蜡树的枝皮或干皮",
+    efficacy: "清热燥湿，收涩止痢，明目，止带",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/秦皮.jpg"
+  },
+  {
+    id: "T1329",
+    name: "川黄柏",
+    part: "皮类",
+    family: "芸香科",
+    source: "芸香科植物黄皮树的干燥树皮",
+    efficacy: "清热燥湿，泻火除蒸，解毒疗疮",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/川黄柏.jpg"
+  },
+  {
+    id: "T1330",
+    name: "杜仲",
+    part: "皮类",
+    family: "杜仲科",
+    source: "杜仲科植物杜仲的干燥树皮",
+    efficacy: "补肝肾，强筋骨，安胎",
+    quantity: "1",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/杜仲.jpg"
+  },
+  {
+    id: "T1331",
+    name: "肉桂",
+    part: "皮类",
+    family: "樟科",
+    source: "樟科植物肉桂的干燥树皮",
+    efficacy: "补火助阳，引火归元，散寒止痛，温通经脉",
+    quantity: "2（有1在503）",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/肉桂.jpg"
+  },
+  {
+    id: "T1332",
+    name: "厚朴",
+    part: "皮类",
+    family: "木兰科",
+    source: "木兰科植物厚朴的枝皮",
+    efficacy: "燥湿消痰，下气除满",
+    quantity: "2",
+    location: "实验台1",
+    remark: "无",
+    imageUrl: "image/厚朴.jpg"
+  },
+  {
+    id: "T2333",
+    name: "荠菜",
+    part: "叶类",
+    family: "十字花科",
+    source: "十字花科植物荠菜的茎叶",
+    efficacy: "凉血止血，清热利湿",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/荠菜.jpg"
+  },
+  {
+    id: "T2334",
+    name: "银杏叶",
+    part: "叶类",
+    family: "银杏科",
+    source: "银杏科植物银杏的干燥叶",
+    efficacy: "活血化瘀，通络止痛，敛肺平喘，化浊降脂",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/银杏叶.jpg"
+  },
+  {
+    id: "T2335",
+    name: "柽柳",
+    part: "叶类",
+    family: "柽柳科",
+    source: "柽柳科植物柽柳的细嫩枝叶",
+    efficacy: "发表透疹，祛风除湿",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/柽柳.jpg"
+  },
+  {
+    id: "T2336",
+    name: "十大功劳",
+    part: "叶类",
+    family: "小檗科",
+    source: "小檗植物狭叶十大功劳的根茎叶",
+    efficacy: "清热燥湿，泻火解毒",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/十大功劳.jpg"
+  },
+  {
+    id: "T2337",
+    name: "橘叶",
+    part: "叶类",
+    family: "芸香科",
+    source: "芸香科植物橘的叶",
+    efficacy: "疏肝行气，散结消肿",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/橘叶.jpg"
+  },
+  {
+    id: "T2338",
+    name: "大青叶",
+    part: "叶类",
+    family: "十字花科",
+    source: "十字花科植物大青叶的茎叶",
+    efficacy: "清热解毒，凉血消斑",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/大青叶.jpg"
+  },
+  {
+    id: "T2339",
+    name: "香椿",
+    part: "叶类",
+    family: "楝科",
+    source: "楝科植物香椿的根皮、叶",
+    efficacy: "祛风利湿，止血止痛",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/香椿.jpg"
+  },
+  {
+    id: "T2340",
+    name: "黄荆叶",
+    part: "叶类",
+    family: "马鞭草科",
+    source: "马鞭草科植物黄荆的枝叶",
+    efficacy: "解表清热，祛湿解毒",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/黄荆叶.jpg"
+  },
+  {
+    id: "T2341",
+    name: "杜鹃花叶",
+    part: "叶类",
+    family: "杜鹃花科",
+    source: "杜鹃花科植物杜鹃的干燥叶",
+    efficacy: "清热解毒，止血，化痰止咳",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/杜鹃花叶.jpg"
+  },
+  {
+    id: "T2342",
+    name: "竹叶",
+    part: "叶类",
+    family: "禾本科",
+    source: "禾本科植物淡竹的叶",
+    efficacy: "清热除烦，生津利尿",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/竹叶.jpg"
+  },
+  {
+    id: "T2343",
+    name: "淡竹叶",
+    part: "叶类",
+    family: "禾本科",
+    source: "禾本科植物淡竹叶的干燥茎叶",
+    efficacy: "清热泻火，除烦止渴，利尿通淋",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/淡竹叶.jpg"
+  },
+  {
+    id: "T2344",
+    name: "钩藤",
+    part: "茎木类",
+    family: "茜草科",
+    source: "茜草科植物钩藤的带钩枝条",
+    efficacy: "息风定惊，清热平肝",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/钩藤.jpg"
+  },
+  {
+    id: "T2345",
+    name: "皂角刺",
+    part: "茎木类",
+    family: "豆科",
+    source: "豆科植物皂荚的干燥棘刺",
+    efficacy: "消肿托毒，排脓，杀虫",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/皂角刺.jpg"
+  },
+  {
+    id: "T2346",
+    name: "锁阳",
+    part: "茎木类",
+    family: "锁阳科",
+    source: "锁阳科植物锁阳的干燥肉质茎",
+    efficacy: "补肾阳，益精血，润肠通便",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/锁阳.jpg"
+  },
+  {
+    id: "T2347",
+    name: "肉苁蓉",
+    part: "茎木类",
+    family: "列当科",
+    source: "列当科植物的干燥带鳞叶的肉质茎",
+    efficacy: "补肾阳，益精血，润肠通便",
+    quantity: "2（有1在503）",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/肉苁蓉.jpg"
+  },
+  {
+    id: "T2348",
+    name: "苏木",
+    part: "茎木类",
+    family: "豆科",
+    source: "豆科植物苏木的干燥心材",
+    efficacy: "活血祛瘀，消肿止痛",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/苏木.jpg"
+  },
+  {
+    id: "T2349",
+    name: "檀香",
+    part: "茎木类",
+    family: "檀香科",
+    source: "檀香科植物檀香树干的心材",
+    efficacy: "行气温中，开胃止痛",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/檀香.jpg"
+  },
+  {
+    id: "T2350",
+    name: "鸡血藤",
+    part: "茎木类",
+    family: "豆科",
+    source: "豆科植物密花豆的干燥藤茎",
+    efficacy: "活血补血，调经止痛，舒筋活络",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/鸡血藤.jpg"
+  },
+  {
+    id: "T2351",
+    name: "降香",
+    part: "茎木类",
+    family: "豆科",
+    source: "豆科植物降香檀的树干的干燥心材",
+    efficacy: "化瘀止血，理气止痛",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/降香.jpg"
+  },
+  {
+    id: "T2352",
+    name: "沉香",
+    part: "茎木类",
+    family: "瑞香科",
+    source: "瑞香科植物沉香的含有树脂的木材",
+    efficacy: "行气止痛，温中止呕，纳气平喘",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/沉香.jpg"
+  },
+  {
+    id: "T2353",
+    name: "大血藤",
+    part: "茎木类",
+    family: "木通科",
+    source: "木通科植物大血藤的茎",
+    efficacy: "清热解毒，活血，祛风止痛",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/大血藤.jpg"
+  },
+  {
+    id: "T2354",
+    name: "丁公藤",
+    part: "茎木类",
+    family: "旋花科",
+    source: "旋花科植物丁公藤的干燥藤茎",
+    efficacy: "祛风除湿，消肿止痛",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/丁公藤.jpg"
+  },
+  {
+    id: "T2355",
+    name: "通草",
+    part: "茎木类",
+    family: "五加科",
+    source: "五加科植物通脱木的茎髓",
+    efficacy: "清热利尿，通气下乳",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/通草.jpg"
+  },
+  {
+    id: "T2356",
+    name: "灯芯草",
+    part: "茎木类",
+    family: "灯芯草科",
+    source: "灯芯草科植物灯芯草的干燥茎髓",
+    efficacy: "清心火，利小便",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/灯芯草.jpg"
+  },
+  {
+    id: "T2357",
+    name: "五加皮",
+    part: "皮类",
+    family: "五加科",
+    source: "五加科植物细柱五加的干燥根皮",
+    efficacy: "祛风除湿，补益肝肾，强筋壮骨，利水消肿",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/五加皮.jpg"
+  },
+  {
+    id: "T2358",
+    name: "香加皮（杠柳）",
+    part: "皮类",
+    family: "萝藦科",
+    source: "萝藦科植物杠柳的干燥根皮",
+    efficacy: "利水消肿，祛风湿，强筋骨",
+    quantity: "2",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/香加皮（杠柳）.jpg"
+  },
+  {
+    id: "T2359",
+    name: "木槿皮",
+    part: "皮类",
+    family: "锦葵科",
+    source: "锦葵科植物木槿的茎皮",
+    efficacy: "清热利湿，杀虫止痒",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/木槿皮.jpg"
+  },
+  {
+    id: "T2360",
+    name: "土荆皮",
+    part: "皮类",
+    family: "松科",
+    source: "松科植物金钱松的根皮",
+    efficacy: "杀虫止痒，祛风除湿",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/土荆皮.jpg"
+  },
+  {
+    id: "T2361",
+    name: "乌桕根皮",
+    part: "皮类",
+    family: "大戟科",
+    source: "大戟科植物乌桕的根皮",
+    efficacy: "杀虫，解毒，利尿，通便",
+    quantity: "2",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/乌桕根皮.jpg"
+  },
+  {
+    id: "T2362",
+    name: "白鲜皮",
+    part: "皮类",
+    family: "芸香科",
+    source: "芸香科植物白鲜的干燥根皮",
+    efficacy: "清热燥湿，祛风解毒",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/白鲜皮.jpg"
+  },
+  {
+    id: "T2363",
+    name: "牡丹皮",
+    part: "皮类",
+    family: "毛茛科",
+    source: "毛茛科植物牡丹的干燥根皮",
+    efficacy: "清热凉血，活血化瘀",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/牡丹皮.jpg"
+  },
+  {
+    id: "T2364",
+    name: "合欢皮",
+    part: "皮类",
+    family: "豆科",
+    source: "豆科植物合欢的干燥树皮",
+    efficacy: "解郁安神，活血消肿",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/合欢皮.jpg"
+  },
+  {
+    id: "T2365",
+    name: "椿皮",
+    part: "皮类",
+    family: "苦木科",
+    source: "苦木科植物臭椿的干燥根皮",
+    efficacy: "清热燥湿，收涩止带，止泻，止血",
+    quantity: "1",
+    location: "实验台2",
+    remark: "无",
+    imageUrl: "image/椿皮.jpg"
+  },
+  {
+    id: "T3366",
+    name: "儿茶",
+    part: "其他类",
+    family: "豆科",
+    source: "豆科植物儿茶的去皮枝、干的干燥煎膏",
+    efficacy: "活血止痛，止血生肌，收湿敛疮，清肺化痰",
+    quantity: "1",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/儿茶.jpg"
+  },
+  {
+    id: "T3367",
+    name: "神曲",
+    part: "其他类",
+    family: "复合曲剂",
+    source: "麦粉、麸皮和多种药物混合发酵后的曲剂",
+    efficacy: "消食和胃，健脾止泻",
+    quantity: "2（有1在实验台4）",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/神曲.jpg"
+  },
+  {
+    id: "T3368",
+    name: "建曲",
+    part: "其他类",
+    family: "复合曲剂",
+    source: "麦粉、麸皮和多种药物混合发酵后的曲剂",
+    efficacy: "消食导滞，理气化湿",
+    quantity: "1",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/建曲.jpg"
+  },
+  {
+    id: "T3369",
+    name: "青黛",
+    part: "其他类",
+    family: "爵床科等",
+    source: "爵床科植物马蓝的干燥色素（爵床科植物马蓝、蓼科植物蓼蓝或十字花科植物菘蓝的叶或茎叶的加工品）",
+    efficacy: "清热解毒，凉血消斑，泻火定惊",
+    quantity: "2（有1在实验台4）",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/青黛.jpg"
+  },
+  {
+    id: "T3370",
+    name: "饴糖",
+    part: "其他类",
+    family: "淀粉糖品",
+    source: "高粱、大麦等淀粉质的粮食发酵糖化食品",
+    efficacy: "补中益气，缓急止痛，润肺止咳",
+    quantity: "1",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/饴糖.jpg"
+  },
+  {
+    id: "T3371",
+    name: "竹黄",
+    part: "树脂类",
+    family: "禾本科",
+    source: "禾本科植物的杆内的分泌液干燥块状物",
+    efficacy: "清热豁痰，凉心定惊",
+    quantity: "1",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/竹黄.jpg"
+  },
+  {
+    id: "T3372",
+    name: "樟脑",
+    part: "树脂类",
+    family: "樟科",
+    source: "樟科植物的根枝叶提炼后的颗粒状结晶",
+    efficacy: "通关窍，利滞气，辟秽浊，杀虫止痒",
+    quantity: "1",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/樟脑.jpg"
+  },
+  {
+    id: "T3373",
+    name: "冰片",
+    part: "树脂类",
+    family: "龙脑香科",
+    source: "龙脑香科植物龙脑香树脂的加工品",
+    efficacy: "开窍醒神，清热止痛",
+    quantity: "2（有1在实验台4）",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/冰片.jpg"
+  },
+  {
+    id: "T3374",
+    name: "乳香",
+    part: "树脂类",
+    family: "橄榄科",
+    source: "橄榄科植物的油胶树脂",
+    efficacy: "活血定痛，消肿生肌",
+    quantity: "4（有3在实验台4）",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/乳香.jpg"
+  },
+  {
+    id: "T3375",
+    name: "安息香",
+    part: "树脂类",
+    family: "安息香科",
+    source: "安息香科植物安息香的树脂",
+    efficacy: "开窍醒神，行气活血，止痛",
+    quantity: "1",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/安息香.jpg"
+  },
+  {
+    id: "T3376",
+    name: "枫香脂",
+    part: "树脂类",
+    family: "金缕梅科",
+    source: "金缕梅科植物枫香树的干燥树脂",
+    efficacy: "活血止痛，解毒生肌，凉血止血",
+    quantity: "1",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/枫香脂.jpg"
+  },
+  {
+    id: "T3377",
+    name: "苏合香",
+    part: "树脂类",
+    family: "金缕梅科",
+    source: "金缕梅科植物的树干渗出的香树脂",
+    efficacy: "开窍辟秽，止痛",
+    quantity: "1",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/苏合香.jpg"
+  },
+  {
+    id: "T3378",
+    name: "血竭",
+    part: "树脂类",
+    family: "棕榈科",
+    source: "棕榈科植物麒麟竭果实及树干渗出的树脂",
+    efficacy: "活血定痛，化瘀止血，敛疮生肌",
+    quantity: "2（有1在实验台4）",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/血竭.jpg"
+  },
+  {
+    id: "T3379",
+    name: "紫草茸",
+    part: "树脂类",
+    family: "胶蚧科",
+    source: "胶蚧科紫胶虫在树枝上分泌的树脂状胶质",
+    efficacy: "清热凉血，解毒透疹",
+    quantity: "1",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/紫草茸.jpg"
+  },
+  {
+    id: "T3380",
+    name: "茯神",
+    part: "菌藻类",
+    family: "多孔菌科",
+    source: "多孔菌科真菌茯苓菌核中间带有松根的白色部分",
+    efficacy: "宁心安神，利水渗湿",
+    quantity: "2",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/茯神.jpg"
+  },
+  {
+    id: "T3381",
+    name: "茯苓",
+    part: "菌藻类",
+    family: "多孔菌科",
+    source: "多孔菌科真菌茯苓的干燥菌核",
+    efficacy: "利水渗湿，健脾，宁心",
+    quantity: "1",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/茯苓.jpg"
+  },
+  {
+    id: "T3382",
+    name: "茯苓皮",
+    part: "菌藻类",
+    family: "多孔菌科",
+    source: "多孔菌科植物茯苓菌核的外皮",
+    efficacy: "利水消肿",
+    quantity: "2（有1在实验台4）",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/茯苓皮.jpg"
+  },
+  {
+    id: "T3383",
+    name: "海藻",
+    part: "菌藻类",
+    family: "马尾藻科",
+    source: "马尾藻科植物海蒿子的干燥藻体",
+    efficacy: "消痰软坚，利水消肿",
+    quantity: "1",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/海藻.jpg"
+  },
+  {
+    id: "T3384",
+    name: "昆布",
+    part: "菌藻类",
+    family: "海带科",
+    source: "海带科植物海带的叶状体",
+    efficacy: "消痰软坚，利水消肿",
+    quantity: "1",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/昆布.jpg"
+  },
+  {
+    id: "T3385",
+    name: "紫菜",
+    part: "菌藻类",
+    family: "红毛菜科",
+    source: "红毛菜科植物甘紫菜的叶状体",
+    efficacy: "化痰软坚，清热利尿",
+    quantity: "1",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/紫菜.jpg"
+  },
+  {
+    id: "T3386",
+    name: "马勃",
+    part: "菌藻类",
+    family: "灰包科",
+    source: "灰包科植物真菌马勃的子实体",
+    efficacy: "清肺利咽，止血",
+    quantity: "1",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/马勃.jpg"
+  },
+  {
+    id: "T3387",
+    name: "雷丸",
+    part: "菌藻类",
+    family: "白蘑科",
+    source: "白蘑科真菌雷丸的干燥菌核",
+    efficacy: "杀虫消积",
+    quantity: "1",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/雷丸.jpg"
+  },
+  {
+    id: "T3388",
+    name: "银耳",
+    part: "菌藻类",
+    family: "银耳科",
+    source: "银耳科植物银耳的子实体",
+    efficacy: "滋阴润肺，养胃生津",
+    quantity: "1",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/银耳.jpg"
+  },
+  {
+    id: "T3389",
+    name: "木耳",
+    part: "菌藻类",
+    family: "木耳科",
+    source: "木耳科植物木耳的子实体",
+    efficacy: "益气强身，活血止血，润肠通便",
+    quantity: "1",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/木耳.jpg"
+  },
+  {
+    id: "T3390",
+    name: "灵芝",
+    part: "菌藻类",
+    family: "多孔菌科",
+    source: "多孔菌科真菌赤芝的干燥子实体",
+    efficacy: "补气安神，止咳平喘",
+    quantity: "4（有1在实验台4，2在503）",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/灵芝.jpg"
+  },
+  {
+    id: "T3391",
+    name: "琥珀",
+    part: "矿物类",
+    family: "松科树脂化石",
+    source: "松科树脂埋于地层年久而成的化石样物质",
+    efficacy: "镇惊安神，活血散瘀，利尿通淋",
+    quantity: "1",
+    location: "实验台3",
+    remark: "无",
+    imageUrl: "image/琥珀.jpg"
+  },
+  {
+    id: "T4392",
+    name: "芦苓",
+    part: "其他类",
+    family: "百合科",
+    source: "百合科植物芦苓干浸膏",
+    efficacy: "滋阴润肺，健脾益气",
+    quantity: "1",
+    location: "实验台4",
+    remark: "无",
+    imageUrl: "image/芦苓.jpg"
+  },
+  {
+    id: "T4393",
+    name: "海金沙",
+    part: "其他类",
+    family: "海金沙科",
+    source: "海金沙科植物海金沙的孢子及全草",
+    efficacy: "清利湿热，通淋止痛",
+    quantity: "1",
+    location: "实验台4",
+    remark: "无",
+    imageUrl: "image/海金沙.jpg"
+  },
+  {
+    id: "T4394",
+    name: "血余炭",
+    part: "其他类",
+    family: "人发制品",
+    source: "人发制成的碳化物",
+    efficacy: "收敛止血，化瘀利尿",
+    quantity: "2（有1在503）",
+    location: "实验台4",
+    remark: "无",
+    imageUrl: "image/血余炭.jpg"
+  },
+  {
+    id: "T4395",
+    name: "五倍子",
+    part: "其他类",
+    family: "漆树科虫瘿",
+    source: "植物盐肤木叶上的寄生虫瘿",
+    efficacy: "敛肺降火，涩肠止泻，敛汗，止血，收湿敛疮",
+    quantity: "1",
+    location: "实验台4",
+    remark: "无",
+    imageUrl: "image/五倍子.jpg"
+  },
+  {
+    id: "T4396",
+    name: "干漆",
+    part: "树脂类",
+    family: "漆树科",
+    source: "漆树科植物漆树的树脂经加工后的干燥品",
+    efficacy: "破血祛瘀，通经杀虫",
+    quantity: "1",
+    location: "实验台4",
+    remark: "无",
+    imageUrl: "image/干漆.jpg"
+  },
+  {
+    id: "T4397",
+    name: "阿魏",
+    part: "树脂类",
+    family: "伞形科",
+    source: "伞形科植物阿魏的树脂",
+    efficacy: "消积，化癥，散痞，杀虫",
+    quantity: "1",
+    location: "实验台4",
+    remark: "无",
+    imageUrl: "image/阿魏.jpg"
+  },
+  {
+    id: "T4398",
+    name: "没药",
+    part: "树脂类",
+    family: "橄榄科",
+    source: "橄榄科植物没药树的干燥树脂",
+    efficacy: "散瘀定痛，消肿生肌",
+    quantity: "1",
+    location: "实验台4",
+    remark: "无",
+    imageUrl: "image/没药.jpg"
+  },
+  {
+    id: "T4399",
+    name: "猪苓",
+    part: "菌藻类",
+    family: "多孔菌科",
+    source: "多孔菌科真菌猪苓的干燥菌核",
+    efficacy: "利水渗湿",
+    quantity: "1",
+    location: "实验台4",
+    remark: "无",
+    imageUrl: "image/猪苓.jpg"
+  },
+  {
+    id: "T4400",
+    name: "猴头菌",
+    part: "菌藻类",
+    family: "齿菌科",
+    source: "齿菌科真菌猴头菌的干燥子实体",
+    efficacy: "健脾养胃，安神，抗癌",
+    quantity: "1",
+    location: "实验台4",
+    remark: "无",
+    imageUrl: "image/猴头菌.jpg"
+  },
+  {
+    id: "T4401",
+    name: "红栓菌",
+    part: "菌藻类",
+    family: "多孔菌科",
+    source: "多孔菌科红栓菌子实体",
+    efficacy: "清热解毒，祛风除湿",
+    quantity: "1",
+    location: "实验台4",
+    remark: "无",
+    imageUrl: "image/红栓菌.jpg"
+  },
+  {
+    id: "T4402",
+    name: "蛹虫草",
+    part: "菌藻类",
+    family: "麦角菌科",
+    source: "麦角菌科冬虫夏草菌寄生在鳞翅目昆虫蛹体上形成的干燥子座和蛹体的复合体",
+    efficacy: "补肺益肾，止咳化痰",
+    quantity: "1",
+    location: "实验台4",
+    remark: "无",
+    imageUrl: "image/蛹虫草.jpg"
+  },
+  {
+    id: "T4403",
+    name: "灰树花",
+    part: "菌藻类",
+    family: "多孔菌科",
+    source: "多孔菌科灰树菌的子实体",
+    efficacy: "益气健脾，清热利湿",
+    quantity: "1",
+    location: "实验台4",
+    remark: "无",
+    imageUrl: "image/灰树花.jpg"
+  },
+  {
+    id: "T4404",
+    name: "云芝",
+    part: "菌藻类",
+    family: "多孔菌科",
+    source: "多孔菌科云芝的子实体",
+    efficacy: "健脾利湿，清热解毒",
+    quantity: "1",
+    location: "实验台4",
+    remark: "无",
+    imageUrl: "image/云芝.jpg"
+  },
+  {
+    id: "T5405",
+    name: "山羊角",
+    part: "动物类",
+    family: "牛科",
+    source: "牛科动物黄羊的角",
+    efficacy: "平肝息风，清肝明目，清热解毒",
+    quantity: "1",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/山羊角.jpg"
+  },
+  {
+    id: "T5406",
+    name: "地龙",
+    part: "动物类",
+    family: "巨蚓科",
+    source: "巨蚓科动物参环毛蚓的干燥体",
+    efficacy: "清热定惊，通络，平喘，利尿",
+    quantity: "4（有3在实验台6）",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/地龙.jpg"
+  },
+  {
+    id: "T5407",
+    name: "金钱白花蛇",
+    part: "动物类",
+    family: "眼镜蛇科",
+    source: "眼镜蛇科动物金钱白花蛇的干燥体",
+    efficacy: "祛风通络，定惊止痉",
+    quantity: "2（有1在503）",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/金钱白花蛇.jpg"
+  },
+  {
+    id: "T5408",
+    name: "蛇蜕",
+    part: "动物类",
+    family: "游蛇科",
+    source: "游蛇科动物锦蛇蜕下的干燥表皮膜",
+    efficacy: "祛风定惊，解毒止痒",
+    quantity: "1",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/蛇蜕.jpg"
+  },
+  {
+    id: "T5409",
+    name: "僵蚕",
+    part: "动物类",
+    family: "蚕蛾科",
+    source: "蚕的幼虫感染白僵菌而死的干燥体",
+    efficacy: "息风止痉，祛风止痛，化痰散结",
+    quantity: "2（有1在实验台6）",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/僵蚕.jpg"
+  },
+  {
+    id: "T5410",
+    name: "蟾皮",
+    part: "动物类",
+    family: "蟾蜍科",
+    source: "蟾蜍科动物中华大蟾蜍除去内脏的干燥体",
+    efficacy: "清热解毒，利水消肿",
+    quantity: "1",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/蟾皮.jpg"
+  },
+  {
+    id: "T5411",
+    name: "珍珠",
+    part: "动物类",
+    family: "珍珠贝科",
+    source: "珍珠贝科动物马氏珍珠贝双壳类动物受刺激形成的珍珠",
+    efficacy: "安神定惊，明目消翳，解毒生肌",
+    quantity: "3（有1在实验台6，1在503）",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/珍珠.jpg"
+  },
+  {
+    id: "T5412",
+    name: "瓦楞子",
+    part: "动物类",
+    family: "蚶科",
+    source: "蚶科动物毛蚶的贝壳",
+    efficacy: "消痰化瘀，软坚散结，制酸止痛",
+    quantity: "2（有1在503）",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/瓦楞子.jpg"
+  },
+  {
+    id: "T5413",
+    name: "脐带",
+    part: "动物类",
+    family: "人源",
+    source: "健康人的婴儿脐带",
+    efficacy: "补肝肾，益气血，纳气平喘",
+    quantity: "1",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/脐带.jpg"
+  },
+  {
+    id: "T5414",
+    name: "斑蝥",
+    part: "动物类",
+    family: "芫菁科",
+    source: "芫菁科昆虫斑蝥的干燥体",
+    efficacy: "破血逐瘀，散结消癥，攻毒蚀疮",
+    quantity: "3（有2在实验台6）",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/斑蝥.jpg"
+  },
+  {
+    id: "T5415",
+    name: "牡蛎",
+    part: "动物类",
+    family: "牡蛎科",
+    source: "牡蛎科动物长牡蛎的贝壳",
+    efficacy: "重镇安神，潜阳补阴，软坚散结，收敛固涩",
+    quantity: "3（有1在实验台6，1在503）",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/牡蛎.jpg"
+  },
+  {
+    id: "T5416",
+    name: "蛤蚧",
+    part: "动物类",
+    family: "壁虎科",
+    source: "壁虎科动物蛤蚧的干燥体",
+    efficacy: "补肺益肾，纳气定喘，助阳益精",
+    quantity: "3（有2在503）",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/蛤蚧.jpg"
+  },
+  {
+    id: "T5417",
+    name: "蝼蛄",
+    part: "动物类",
+    family: "蝼蛄科",
+    source: "蝼蛄科昆虫蝼蛄的成虫全体",
+    efficacy: "利水消肿，通淋",
+    quantity: "2（有1在503）",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/蝼蛄.jpg"
+  },
+  {
+    id: "T5418",
+    name: "鸡内金",
+    part: "动物类",
+    family: "雉科",
+    source: "雉科动物的干燥砂囊内壁",
+    efficacy: "健胃消食，涩精止遗，通淋化石",
+    quantity: "2（有1在实验台6）",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/鸡内金.jpg"
+  },
+  {
+    id: "T5419",
+    name: "紫贝齿",
+    part: "动物类",
+    family: "宝贝科",
+    source: "宝贝科动物蛇首眼球贝的贝壳",
+    efficacy: "镇惊安神，平肝明目",
+    quantity: "2（有1在实验台6）",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/紫贝齿.jpg"
+  },
+  {
+    id: "T5420",
+    name: "桑螵蛸",
+    part: "动物类",
+    family: "螳螂科",
+    source: "螳螂科昆虫刀螂的干燥卵鞘",
+    efficacy: "固精缩尿，补肾助阳",
+    quantity: "2（有1在503）",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/桑螵蛸.jpg"
+  },
+  {
+    id: "T5421",
+    name: "乌贼骨",
+    part: "动物类",
+    family: "乌贼科",
+    source: "乌鲡科乌贼鱼中剥下的骨骼",
+    efficacy: "收敛止血，固精止带，制酸止痛，收湿敛疮",
+    quantity: "1",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/乌贼骨.jpg"
+  },
+  {
+    id: "T5422",
+    name: "海螵蛸",
+    part: "动物类",
+    family: "乌贼科",
+    source: "乌贼科动物乌贼的干燥内壳",
+    efficacy: "收敛止血，固精止带，制酸止痛，收湿敛疮",
+    quantity: "2（有1在503）",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/海螵蛸.jpg"
+  },
+  {
+    id: "T5423",
+    name: "鳖甲",
+    part: "动物类",
+    family: "鳖科",
+    source: "鳖科动物中华鳖的背甲",
+    efficacy: "滋阴潜阳，退热除蒸，软坚散结",
+    quantity: "2（有1在503）",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/鳖甲.jpg"
+  },
+  {
+    id: "T5424",
+    name: "龟甲",
+    part: "动物类",
+    family: "龟科",
+    source: "龟科动物乌龟的背甲及腹甲",
+    efficacy: "滋阴潜阳，益肾强骨，养血补心",
+    quantity: "2（有1在503）",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/龟甲.jpg"
+  },
+  {
+    id: "T5425",
+    name: "蚕沙",
+    part: "动物类",
+    family: "蚕蛾科",
+    source: "蚕蛾科动物幼虫的干燥粪便",
+    efficacy: "祛风除湿，和胃化湿",
+    quantity: "1",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/蚕沙.jpg"
+  },
+  {
+    id: "T5426",
+    name: "五灵脂（米灵脂）",
+    part: "动物类",
+    family: "鼯鼠科",
+    source: "鼯鼠科动物橙足鼯鼠的干燥粪便",
+    efficacy: "活血止痛，化瘀止血",
+    quantity: "3（有1在实验台6）",
+    location: "实验台5",
+    remark: "无",
+    imageUrl: "image/五灵脂（米灵脂）.jpg"
+  },
+  {
+    id: "T6427",
+    name: "珍珠母",
+    part: "动物类",
+    family: "蚌科",
+    source: "蚌科动物三角帆蚌等的贝壳",
+    efficacy: "平肝潜阳，定惊明目",
+    quantity: "2",
+    location: "实验台6",
+    remark: "无",
+    imageUrl: "image/珍珠母.jpg"
+  },
+  {
+    id: "T6428",
+    name: "雄蚕蛾",
+    part: "动物类",
+    family: "蚕蛾科",
+    source: "夏季取雄性蚕蛾，以沸水烫死，晒干",
+    efficacy: "补肾壮阳，涩精，止血生肌",
+    quantity: "1",
+    location: "实验台6",
+    remark: "无",
+    imageUrl: "image/雄蚕蛾.jpg"
+  },
+  {
+    id: "T6429",
+    name: "水蛭",
+    part: "动物类",
+    family: "水蛭科",
+    source: "水蛭科动物蚂蟥、水蛭或柳叶蚂蝗的干燥全体",
+    efficacy: "破血通经，逐瘀消癥",
+    quantity: "1",
+    location: "实验台6",
+    remark: "无",
+    imageUrl: "image/水蛭.jpg"
+  },
+  {
+    id: "T6430",
+    name: "海蛤壳",
+    part: "动物类",
+    family: "帘蛤科",
+    source: "帘蛤科动物文蛤的贝壳",
+    efficacy: "清热化痰，软坚散结，制酸止痛，利水消肿",
+    quantity: "1",
+    location: "实验台6",
+    remark: "无",
+    imageUrl: "image/海蛤壳.jpg"
+  },
+  {
+    id: "T6431",
+    name: "石决明",
+    part: "动物类",
+    family: "鲍科",
+    source: "鲍科动物九孔鲍或盘大鲍等的贝壳",
+    efficacy: "平肝潜阳，清肝明目",
+    quantity: "1",
+    location: "实验台6",
+    remark: "无",
+    imageUrl: "image/石决明.jpg"
+  },
+  {
+    id: "T6432",
+    name: "蝉蜕",
+    part: "动物类",
+    family: "蝉科",
+    source: "蝉科黑蚱的幼虫羽化时脱的皮",
+    efficacy: "疏散风热，利咽开音，透疹，明目退翳，息风止痉",
+    quantity: "1",
+    location: "实验台6",
+    remark: "无",
+    imageUrl: "image/蝉蜕.jpg"
+  },
+  {
+    id: "T6433",
+    name: "土鳖虫",
+    part: "动物类",
+    family: "鳖蠊科",
+    source: "鳖蠊科昆虫的雌虫干燥体",
+    efficacy: "破血逐瘀，续筋接骨",
+    quantity: "2",
+    location: "实验台6",
+    remark: "无",
+    imageUrl: "image/土鳖虫.jpg"
+  },
+  {
+    id: "T6434",
+    name: "鱼鳔",
+    part: "动物类",
+    family: "石首鱼科",
+    source: "石首鱼科大黄鱼等的鱼鳔",
+    efficacy: "补肾益精，滋养筋脉，止血散瘀",
+    quantity: "1",
+    location: "实验台6",
+    remark: "无",
+    imageUrl: "image/鱼鳔.jpg"
+  },
+  {
+    id: "T6435",
+    name: "蜈蚣",
+    part: "动物类",
+    family: "蜈蚣科",
+    source: "蜈蚣科动物少棘巨蜈蚣的干燥体",
+    efficacy: "息风镇痉，通络止痛，攻毒散结",
+    quantity: "2",
+    location: "实验台6",
+    remark: "无",
+    imageUrl: "image/蜈蚣.jpg"
+  },
+  {
+    id: "T7436",
+    name: "海浮石",
+    part: "矿物类",
+    family: "火山岩",
+    source: "火山喷发出的岩浆所形成的石块（海浮石花的替代品）",
+    efficacy: "清肺化痰，软坚散结，利尿通淋",
+    quantity: "1",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/海浮石.jpg"
+  },
+  {
+    id: "T7437",
+    name: "自然铜",
+    part: "矿物类",
+    family: "黄铁矿",
+    source: "硫化物类矿物黄铁矿族黄铁矿",
+    efficacy: "散瘀止痛，续筋接骨",
+    quantity: "3（有1在实验台8，1在503）",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/自然铜.jpg"
+  },
+  {
+    id: "T7438",
+    name: "滑石",
+    part: "矿物类",
+    family: "硅酸盐",
+    source: "硅酸盐类矿物滑石族滑石",
+    efficacy: "利尿通淋，清热解暑，外用祛湿敛疮",
+    quantity: "3（有2在实验台8）",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/滑石.jpg"
+  },
+  {
+    id: "T7439",
+    name: "代赭石",
+    part: "矿物类",
+    family: "赤铁矿",
+    source: "氧化物类矿物赤铁矿的矿石",
+    efficacy: "平肝潜阳，重镇降逆，凉血止血",
+    quantity: "1",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/代赭石.jpg"
+  },
+  {
+    id: "T7440",
+    name: "芒硝",
+    part: "矿物类",
+    family: "硫酸盐",
+    source: "硫酸盐类矿物经加工精制而成的结晶体",
+    efficacy: "泻下通便，润燥软坚，清火消肿",
+    quantity: "1",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/芒硝.jpg"
+  },
+  {
+    id: "T7441",
+    name: "磁石",
+    part: "矿物类",
+    family: "磁铁矿",
+    source: "氧化物类矿物尖晶石族磁铁矿",
+    efficacy: "镇惊安神，平肝潜阳，聪耳明目，纳气平喘",
+    quantity: "3（有2在实验台8）",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/磁石.jpg"
+  },
+  {
+    id: "T7442",
+    name: "方解石",
+    part: "矿物类",
+    family: "碳酸盐",
+    source: "碳酸盐类矿物方解石的矿石",
+    efficacy: "清热泻火，解毒消肿",
+    quantity: "1",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/方解石.jpg"
+  },
+  {
+    id: "T7443",
+    name: "轻粉",
+    part: "矿物类",
+    family: "氯化亚汞",
+    source: "氧化亚汞",
+    efficacy: "外用杀虫攻毒，内服祛痰消积",
+    quantity: "1",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/轻粉.jpg"
+  },
+  {
+    id: "T7444",
+    name: "明矾（白矾）",
+    part: "矿物类",
+    family: "明矾石",
+    source: "硫酸盐类矿物明矾石经加工提炼制成",
+    efficacy: "祛痰燥湿，解毒杀虫，止泻止血",
+    quantity: "3（有1在503）",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/明矾（白矾）.jpg"
+  },
+  {
+    id: "T7445",
+    name: "砒石",
+    part: "矿物类",
+    family: "砷华",
+    source: "氧化物类矿物砷华的矿石",
+    efficacy: "蚀疮去腐，攻毒杀虫，截疟",
+    quantity: "1",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/砒石.jpg"
+  },
+  {
+    id: "T7446",
+    name: "赤石脂",
+    part: "矿物类",
+    family: "多水高岭石",
+    source: "硅酸盐类矿物多水高岭石族多水高岭石",
+    efficacy: "涩肠止泻，收敛止血，敛疮生肌",
+    quantity: "4（有2在实验台8，1在503）",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/赤石脂.jpg"
+  },
+  {
+    id: "T7447",
+    name: "胆矾",
+    part: "矿物类",
+    family: "硫酸铜",
+    source: "天然或人工制造的含水硫酸铜结晶体",
+    efficacy: "涌吐痰涎，解毒收湿，祛腐蚀疮",
+    quantity: "2（有1在实验台8）",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/胆矾.jpg"
+  },
+  {
+    id: "T7448",
+    name: "炉甘石",
+    part: "矿物类",
+    family: "菱锌矿",
+    source: "碳酸盐类矿物方解石族菱锌矿",
+    efficacy: "解毒明目退翳，收湿止痒敛疮",
+    quantity: "2（有1在实验台8）",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/炉甘石.jpg"
+  },
+  {
+    id: "T7449",
+    name: "阳起石",
+    part: "矿物类",
+    family: "石棉类",
+    source: "石棉类矿石（硅酸盐类矿物阳起石的矿石）",
+    efficacy: "温肾壮阳",
+    quantity: "2（有1在503）",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/阳起石.jpg"
+  },
+  {
+    id: "T7450",
+    name: "硫磺",
+    part: "矿物类",
+    family: "自然硫",
+    source: "自然元素类矿物硫族自然硫",
+    efficacy: "外用杀虫止痒，内服补火助阳通便",
+    quantity: "2（有1在实验台8）",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/硫磺.jpg"
+  },
+  {
+    id: "T7451",
+    name: "花蕊石",
+    part: "矿物类",
+    family: "蛇纹大理岩",
+    source: "变质岩类岩石蛇纹大理岩",
+    efficacy: "化瘀止血",
+    quantity: "1",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/花蕊石.jpg"
+  },
+  {
+    id: "T7452",
+    name: "寒水石",
+    part: "矿物类",
+    family: "硫酸钙",
+    source: "硫酸钙矿石",
+    efficacy: "清热泻火，除烦止渴",
+    quantity: "2（有1在实验台8）",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/寒水石.jpg"
+  },
+  {
+    id: "T7453",
+    name: "石膏",
+    part: "矿物类",
+    family: "硬石膏",
+    source: "硫酸盐类矿物硬石膏族石膏",
+    efficacy: "清热泻火，除烦止渴",
+    quantity: "3（有1在实验台8，1在503）",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/石膏.jpg"
+  },
+  {
+    id: "T7454",
+    name: "鱼脑石",
+    part: "矿物类",
+    family: "鱼耳石",
+    source: "石首鱼科动物大黄鱼的头盖骨的耳石",
+    efficacy: "化石通淋，清热解毒",
+    quantity: "1",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/鱼脑石.jpg"
+  },
+  {
+    id: "T7455",
+    name: "龙齿",
+    part: "矿物类",
+    family: "古生物化石",
+    source: "古代哺乳动物犀牛类牙齿的化石",
+    efficacy: "镇惊安神，清热除烦",
+    quantity: "1",
+    location: "实验台7",
+    remark: "无",
+    imageUrl: "image/龙齿.jpg"
+  },
+  {
+    id: "T8456",
+    name: "密陀僧",
+    part: "矿物类",
+    family: "氧化铅",
+    source: "含氧化铅的固体催干剂",
+    efficacy: "燥湿杀虫，收敛止痒",
+    quantity: "1",
+    location: "实验台8",
+    remark: "无",
+    imageUrl: "image/密陀僧.jpg"
+  },
+  {
+    id: "T8457",
+    name: "硼砂",
+    part: "矿物类",
+    family: "硼砂矿",
+    source: "硼砂矿经精制而成的结晶",
+    efficacy: "清热消痰，解毒防腐",
+    quantity: "1",
+    location: "实验台8",
+    remark: "无",
+    imageUrl: "image/硼砂.jpg"
+  },
+  {
+    id: "T8458",
+    name: "礞石（青礞石）",
+    part: "矿物类",
+    family: "绿泥石片岩",
+    source: "变质岩类岩石绿泥石片岩的碎粒",
+    efficacy: "坠痰下气，平肝镇惊",
+    quantity: "2（有1在503）",
+    location: "实验台8",
+    remark: "无",
+    imageUrl: "image/礞石（青礞石）.jpg"
+  },
+  {
+    id: "T8459",
+    name: "鹅管石",
+    part: "矿物类",
+    family: "珊瑚或钟乳石",
+    source: "腔长科动物树珊瑚科栎珊瑚的石灰质骨骼或矿物钟乳石的细长尖端部分",
+    efficacy: "温肺化痰，通利乳汁",
+    quantity: "1",
+    location: "实验台8",
+    remark: "无",
+    imageUrl: "image/鹅管石.jpg"
+  },
+  {
+    id: "T8460",
+    name: "硇砂",
+    part: "矿物类",
+    family: "氯化铵矿石",
+    source: "药材有紫硇砂和白硇砂两种",
+    efficacy: "消积软坚，破瘀散结",
+    quantity: "2",
+    location: "实验台8",
+    remark: "无",
+    imageUrl: "image/硇砂.jpg"
+  },
+  {
+    id: "T8461",
+    name: "雄黄",
+    part: "矿物类",
+    family: "雄黄族",
+    source: "硫化物类矿物雄黄族雄黄",
+    efficacy: "解毒杀虫，燥湿祛痰，截疟",
+    quantity: "2（有1在503）",
+    location: "实验台8",
+    remark: "无",
+    imageUrl: "image/雄黄.jpg"
+  },
+  {
+    id: "T8462",
+    name: "龙骨",
+    part: "矿物类",
+    family: "古生物化石",
+    source: "古代哺乳动物如象类、犀牛类、三趾马等的骨骼化石",
+    efficacy: "镇惊安神，平肝潜阳，收敛固涩",
+    quantity: "2",
+    location: "实验台8",
+    remark: "无",
+    imageUrl: "image/龙骨.jpg"
+  },
+  {
+    id: "T8463",
+    name: "蛇含石",
+    part: "矿物类",
+    family: "褐铁矿结核",
+    source: "氧化物矿物褐铁矿的结核",
+    efficacy: "镇惊安神，止血止泻",
+    quantity: "1",
+    location: "实验台8",
+    remark: "无",
+    imageUrl: "image/蛇含石.jpg"
+  },
+  {
+    id: "T8464",
+    name: "禹粮石",
+    part: "矿物类",
+    family: "褐铁矿",
+    source: "褐铁矿类矿石",
+    efficacy: "涩肠止泻，收敛止血",
+    quantity: "1",
+    location: "实验台8",
+    remark: "无",
+    imageUrl: "image/禹粮石.jpg"
+  },
+  {
+    id: "T8465",
+    name: "白石脂",
+    part: "矿物类",
+    family: "硅酸盐",
+    source: "硅酸盐类矿物",
+    efficacy: "涩肠止泻，止血，敛疮",
+    quantity: "1",
+    location: "实验台8",
+    remark: "无",
+    imageUrl: "image/白石脂.jpg"
+  },
+  {
+    id: "T8466",
+    name: "海浮石花",
+    part: "动物类",
+    family: "苔虫骨骼",
+    source: "胞科动物脊突苔虫瘤苔虫的骨骼（火山喷发形成的是其替代品）",
+    efficacy: "清热化痰，软坚散结，利尿通淋",
+    quantity: "1",
+    location: "实验台8",
+    remark: "无",
+    imageUrl: "image/海浮石花.jpg"
+  },
+  {
+    id: "T8467",
+    name: "珊瑚",
+    part: "动物类",
+    family: "珊瑚虫骨骼",
+    source: "矶花科动物桃色珊瑚等珊瑚虫分泌的石灰质骨骼",
+    efficacy: "镇惊安神，明目退翳",
+    quantity: "1",
+    location: "实验台8",
+    remark: "无",
+    imageUrl: "image/珊瑚.jpg"
+  },
+  {
+    id: "J1468",
+    name: "酸浆",
+    part: "全草类",
+    family: "茄科",
+    source: "茄科植物酸浆的全草",
+    efficacy: "清热解毒，利尿通淋",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/酸浆.jpg"
+  },
+  {
+    id: "J1469",
+    name: "铁苋",
+    part: "全草类",
+    family: "大戟科",
+    source: "大戟科植物铁苋菜的全草",
+    efficacy: "清热解毒，利湿，收敛止血",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/铁苋.jpg"
+  },
+  {
+    id: "J1470",
+    name: "海金沙藤",
+    part: "全草类",
+    family: "海金沙科",
+    source: "海金沙科植物海金沙的地上干燥部分",
+    efficacy: "清热解毒，利水通淋",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/海金沙藤.jpg"
+  },
+  {
+    id: "J1471",
+    name: "一枝黄花",
+    part: "全草类",
+    family: "菊科",
+    source: "菊科植物野黄菊的全株",
+    efficacy: "疏风清热，解毒消肿",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/一枝黄花.jpg"
+  },
+  {
+    id: "J1472",
+    name: "大蓟",
+    part: "全草类",
+    family: "菊科",
+    source: "菊科植物大蓟的全草",
+    efficacy: "凉血止血，散瘀解毒消痈",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/大蓟.jpg"
+  },
+  {
+    id: "J1473",
+    name: "小蓟",
+    part: "全草类",
+    family: "菊科",
+    source: "菊科植物刺儿菜的干燥全草",
+    efficacy: "凉血止血，散瘀解毒消痈",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/小蓟.jpg"
+  },
+  {
+    id: "J1474",
+    name: "小飞蓬",
+    part: "全草类",
+    family: "菊科",
+    source: "菊科植物小飞蓬的全草",
+    efficacy: "清热利湿，散瘀消肿",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/小飞蓬.jpg"
+  },
+  {
+    id: "J1475",
+    name: "一年蓬",
+    part: "全草类",
+    family: "菊科",
+    source: "菊科植物一年蓬的全草",
+    efficacy: "清热解毒，抗疟",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/一年蓬.jpg"
+  },
+  {
+    id: "J1476",
+    name: "火绒草",
+    part: "全草类",
+    family: "菊科",
+    source: "菊科植物火绒草的干燥全草",
+    efficacy: "清热凉血，利尿",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/火绒草.jpg"
+  },
+  {
+    id: "J1477",
+    name: "金沸草",
+    part: "全草类",
+    family: "菊科",
+    source: "菊科植物条叶旋覆花的干燥地上部分",
+    efficacy: "散风寒，化痰饮，降气止咳",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/金沸草.jpg"
+  },
+  {
+    id: "J1478",
+    name: "刘寄奴",
+    part: "全草类",
+    family: "菊科",
+    source: "菊科植物奇蒿的全草",
+    efficacy: "破血通经，散瘀止痛，消食化积",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/刘寄奴.jpg"
+  },
+  {
+    id: "J1479",
+    name: "豨莶草",
+    part: "全草类",
+    family: "菊科",
+    source: "菊科植物豨莶的全草",
+    efficacy: "祛风湿，利关节，解毒",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/豨莶草.jpg"
+  },
+  {
+    id: "J1480",
+    name: "羊蹄草",
+    part: "全草类",
+    family: "菊科",
+    source: "菊科植物一点红的全草",
+    efficacy: "清热解毒，散瘀消肿",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/羊蹄草.jpg"
+  },
+  {
+    id: "J1481",
+    name: "墨旱莲",
+    part: "全草类",
+    family: "菊科",
+    source: "菊科植物墨旱莲的全草",
+    efficacy: "滋补肝肾，凉血止血",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/墨旱莲.jpg"
+  },
+  {
+    id: "J1482",
+    name: "蒲公英",
+    part: "全草类",
+    family: "菊科",
+    source: "菊科植物蒲公英的干燥全草",
+    efficacy: "清热解毒，消肿散结，利尿通淋",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/蒲公英.jpg"
+  },
+  {
+    id: "J1483",
+    name: "茵陈",
+    part: "全草类",
+    family: "菊科",
+    source: "菊科植物茵陈蒿的全草",
+    efficacy: "清利湿热，利胆退黄",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/茵陈.jpg"
+  },
+  {
+    id: "J1484",
+    name: "青蒿",
+    part: "全草类",
+    family: "菊科",
+    source: "菊科植物青蒿的干燥全草",
+    efficacy: "清虚热，除骨蒸，解暑，截疟，退黄",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/青蒿.jpg"
+  },
+  {
+    id: "J1485",
+    name: "千里光",
+    part: "全草类",
+    family: "菊科",
+    source: "菊科植物千里光的全草",
+    efficacy: "清热解毒，明目，利湿",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/千里光.jpg"
+  },
+  {
+    id: "J1486",
+    name: "马兰",
+    part: "全草类",
+    family: "菊科",
+    source: "菊科植物马兰的全草",
+    efficacy: "凉血止血，清热利湿，解毒消肿",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/马兰.jpg"
+  },
+  {
+    id: "J1487",
+    name: "白毛夏枯草",
+    part: "全草类",
+    family: "唇形科",
+    source: "双子叶植物纲唇形科植物筋骨草的全草",
+    efficacy: "清热解毒，化痰止咳，凉血散血",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/白毛夏枯草.jpg"
+  },
+  {
+    id: "J1488",
+    name: "石见穿",
+    part: "全草类",
+    family: "唇形科",
+    source: "唇形科植物石见穿的全草",
+    efficacy: "活血化瘀，清热利湿",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/石见穿.jpg"
+  },
+  {
+    id: "J1489",
+    name: "藿香",
+    part: "全草类",
+    family: "唇形科",
+    source: "唇形科植物广藿香的干燥全草",
+    efficacy: "芳香化浊，和中止呕，发表解暑",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/藿香.jpg"
+  },
+  {
+    id: "J1490",
+    name: "荆芥",
+    part: "全草类",
+    family: "唇形科",
+    source: "唇形科植物荆芥的全草",
+    efficacy: "解表散风，透疹，消疮",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/荆芥.jpg"
+  },
+  {
+    id: "J1491",
+    name: "青香薷",
+    part: "全草类",
+    family: "唇形科",
+    source: "唇形科植物青香薷的全草",
+    efficacy: "发汗解暑，和中化湿",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/青香薷.jpg"
+  },
+  {
+    id: "J1492",
+    name: "泽兰",
+    part: "全草类",
+    family: "唇形科",
+    source: "唇形科植物毛叶地瓜儿苗的干燥全草",
+    efficacy: "活血调经，祛瘀消痈，利水消肿",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/泽兰.jpg"
+  },
+  {
+    id: "J1493",
+    name: "百里香",
+    part: "全草类",
+    family: "唇形科",
+    source: "唇形科植物百里香的全草",
+    efficacy: "祛风解表，行气止痛，止咳化痰",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/百里香.jpg"
+  },
+  {
+    id: "J1494",
+    name: "半枝莲",
+    part: "全草类",
+    family: "唇形科",
+    source: "唇形科植物半枝莲的干燥地上部分",
+    efficacy: "清热解毒，化瘀利尿",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/半枝莲.jpg"
+  },
+  {
+    id: "J1495",
+    name: "半边莲",
+    part: "全草类",
+    family: "桔梗科",
+    source: "桔梗科植物半边莲的带根全草",
+    efficacy: "清热解毒，利尿消肿",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/半边莲.jpg"
+  },
+  {
+    id: "J1496",
+    name: "萹蓄",
+    part: "全草类",
+    family: "蓼科",
+    source: "蓼科草本植物扁蓄的全草",
+    efficacy: "利尿通淋，杀虫，止痒",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/萹蓄.jpg"
+  },
+  {
+    id: "J1497",
+    name: "火炭母",
+    part: "全草类",
+    family: "蓼科",
+    source: "蓼科植物火炭母草的干燥地上部分",
+    efficacy: "清热解毒，利湿消滞，凉血止痒",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/火炭母.jpg"
+  },
+  {
+    id: "J1498",
+    name: "白屈菜",
+    part: "全草类",
+    family: "罂粟科",
+    source: "罂粟科植物白屈菜的全草",
+    efficacy: "解痉止痛，止咳平喘",
+    quantity: "2（有1在左墙架2）",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/白屈菜.jpg"
+  },
+  {
+    id: "J1499",
+    name: "泽漆",
+    part: "全草类",
+    family: "大戟科",
+    source: "大戟科植物泽漆的全草",
+    efficacy: "利水消肿，化痰散结，杀虫",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/泽漆.jpg"
+  },
+  {
+    id: "J1500",
+    name: "醉鱼草",
+    part: "全草类",
+    family: "马钱科",
+    source: "马钱科植物醉鱼草的全草",
+    efficacy: "祛风除湿，止咳化痰，杀虫",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/醉鱼草.jpg"
+  },
+  {
+    id: "J1501",
+    name: "紫花地丁",
+    part: "全草类",
+    family: "堇菜科",
+    source: "堇菜科植物紫花地丁的干燥全草",
+    efficacy: "清热解毒，凉血消肿",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/紫花地丁.jpg"
+  },
+  {
+    id: "J1502",
+    name: "矮地菜",
+    part: "全草类",
+    family: "紫金牛科",
+    source: "紫金牛科植物矮地菜的全草",
+    efficacy: "化痰止咳，利水渗湿",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/矮地菜.jpg"
+  },
+  {
+    id: "J1503",
+    name: "节节草（木贼）",
+    part: "全草类",
+    family: "木贼科",
+    source: "木贼科植物节节草的全草",
+    efficacy: "疏散风热，明目退翳，止血",
+    quantity: "3",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/节节草（木贼）.jpg"
+  },
+  {
+    id: "J1504",
+    name: "车前草",
+    part: "全草类",
+    family: "车前科",
+    source: "车前科植物车前的干燥全草",
+    efficacy: "清热利尿，祛痰，凉血，解毒",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/车前草.jpg"
+  },
+  {
+    id: "J1505",
+    name: "点地梅",
+    part: "全草类",
+    family: "报春花科",
+    source: "报春花科植物点地梅的全草",
+    efficacy: "清热解毒，利水消肿",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/点地梅.jpg"
+  },
+  {
+    id: "J1506",
+    name: "过路黄",
+    part: "全草类",
+    family: "报春花科",
+    source: "报春花科植物小过路黄的全草",
+    efficacy: "清热利湿，通淋排石",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/过路黄.jpg"
+  },
+  {
+    id: "J1507",
+    name: "络石",
+    part: "全草类",
+    family: "夹竹桃科",
+    source: "夹竹桃科植物络石的全草",
+    efficacy: "祛风通络，凉血消肿",
+    quantity: "1",
+    location: "左墙架1",
+    remark: "无",
+    imageUrl: "image/络石.jpg"
+  },
+  {
+    id: "J2508",
+    name: "石韦",
+    part: "全草类",
+    family: "水龙骨科",
+    source: "水龙骨科植物有柄石韦的全草",
+    efficacy: "利尿通淋，清肺止咳，凉血止血",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/石韦.jpg"
+  },
+  {
+    id: "J2509",
+    name: "杜衡",
+    part: "全草类",
+    family: "马兜铃科",
+    source: "马兜铃科植物杜衡的干燥全草",
+    efficacy: "祛风散寒，止痛，止咳平喘",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/杜衡.jpg"
+  },
+  {
+    id: "J2510",
+    name: "常春藤",
+    part: "全草类",
+    family: "五加科",
+    source: "五加科植物常春藤的全草",
+    efficacy: "祛风利湿，活血解毒，平肝",
+    quantity: "2",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/常春藤.jpg"
+  },
+  {
+    id: "J2511",
+    name: "马齿苋",
+    part: "全草类",
+    family: "马齿苋科",
+    source: "马齿苋科植物马齿苋的全草",
+    efficacy: "清热解毒，凉血止血，止痢",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/马齿苋.jpg"
+  },
+  {
+    id: "J2512",
+    name: "九节茶",
+    part: "全草类",
+    family: "金粟兰科",
+    source: "金粟兰科植物草珊瑚的干燥全草",
+    efficacy: "清热解毒，活血消斑",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/九节茶.jpg"
+  },
+  {
+    id: "J2513",
+    name: "葎草",
+    part: "全草类",
+    family: "桑科",
+    source: "桑科植物葎草的全草",
+    efficacy: "清热解毒，利尿通淋",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/葎草.jpg"
+  },
+  {
+    id: "J2514",
+    name: "绞股蓝",
+    part: "全草类",
+    family: "葫芦科",
+    source: "葫芦科植物绞股蓝的全草",
+    efficacy: "益气健脾，化痰止咳，清热解毒",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/绞股蓝.jpg"
+  },
+  {
+    id: "J2515",
+    name: "淫羊藿",
+    part: "全草类",
+    family: "小檗科",
+    source: "小檗科植物淫羊藿的全草",
+    efficacy: "补肾阳，强筋骨，祛风湿",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/淫羊藿.jpg"
+  },
+  {
+    id: "J2516",
+    name: "蛇含",
+    part: "全草类",
+    family: "蔷薇科",
+    source: "蔷薇科植物蛇含的全草",
+    efficacy: "清热解毒，止咳化痰",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/蛇含.jpg"
+  },
+  {
+    id: "J2517",
+    name: "蛇莓",
+    part: "全草类",
+    family: "蔷薇科",
+    source: "蔷薇科植物蛇莓的全草",
+    efficacy: "清热解毒，散瘀消肿",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/蛇莓.jpg"
+  },
+  {
+    id: "J2518",
+    name: "茅莓",
+    part: "全草类",
+    family: "蔷薇科",
+    source: "蔷薇科植物茅莓的根茎",
+    efficacy: "活血止血，祛风止痛",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/茅莓.jpg"
+  },
+  {
+    id: "J2519",
+    name: "仙鹤草",
+    part: "全草类",
+    family: "蔷薇科",
+    source: "蔷薇科植物龙芽草的地上部分",
+    efficacy: "收敛止血，截疟，止痢，解毒，补虚",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/仙鹤草.jpg"
+  },
+  {
+    id: "J2520",
+    name: "翻白草",
+    part: "全草类",
+    family: "蔷薇科",
+    source: "蔷薇科委陵菜属植物全草或根",
+    efficacy: "清热解毒，止血止痢",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/翻白草.jpg"
+  },
+  {
+    id: "J2521",
+    name: "九头狮子草",
+    part: "全草类",
+    family: "爵床科",
+    source: "爵床科植物九头狮子草的全草",
+    efficacy: "清热解毒，发汗解表",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/九头狮子草.jpg"
+  },
+  {
+    id: "J2522",
+    name: "瞿麦",
+    part: "全草类",
+    family: "石竹科",
+    source: "石竹科植物瞿麦的全草",
+    efficacy: "利尿通淋，活血通经",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/瞿麦.jpg"
+  },
+  {
+    id: "J2523",
+    name: "鱼腥草",
+    part: "全草类",
+    family: "三白草科",
+    source: "三白草科植物鱼腥草的干燥体",
+    efficacy: "清热解毒，消痈排脓，利尿通淋",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/鱼腥草.jpg"
+  },
+  {
+    id: "J2524",
+    name: "老鹳草",
+    part: "全草类",
+    family: "牻牛儿苗科",
+    source: "牻牛儿苗科植物的干燥地上部分",
+    efficacy: "祛风湿，通经络，止泻痢",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/老鹳草.jpg"
+  },
+  {
+    id: "J2525",
+    name: "败酱草",
+    part: "全草类",
+    family: "败酱科",
+    source: "败酱科植物黄花败酱的全草",
+    efficacy: "清热解毒，祛瘀排脓",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/败酱草.jpg"
+  },
+  {
+    id: "J2526",
+    name: "灯笼草",
+    part: "全草类",
+    family: "茄科",
+    source: "茄科植物灯笼果的全草",
+    efficacy: "清热解毒，利尿",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/灯笼草.jpg"
+  },
+  {
+    id: "J2527",
+    name: "垂盆草",
+    part: "全草类",
+    family: "景天科",
+    source: "景天科植物垂盆草的干燥全草",
+    efficacy: "利湿退黄，清热解毒",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/垂盆草.jpg"
+  },
+  {
+    id: "J2528",
+    name: "三点金",
+    part: "全草类",
+    family: "豆科",
+    source: "豆科植物三点金的全草",
+    efficacy: "行气止痛，祛风利湿",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/三点金.jpg"
+  },
+  {
+    id: "J2529",
+    name: "鸡骨草",
+    part: "全草类",
+    family: "豆科",
+    source: "豆科植物相思子的全草",
+    efficacy: "利湿退黄，清热解毒，疏肝止痛",
+    quantity: "2",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/鸡骨草.jpg"
+  },
+  {
+    id: "J2530",
+    name: "鸡眼草",
+    part: "全草类",
+    family: "豆科",
+    source: "豆科植物鸡眼草的全草",
+    efficacy: "清热解毒，健脾利湿",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/鸡眼草.jpg"
+  },
+  {
+    id: "J2531",
+    name: "羊红膻",
+    part: "全草类",
+    family: "伞形科",
+    source: "伞形科植物缺刻叶茴芹的根或全草",
+    efficacy: "温中散寒，健脾益气",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/羊红膻.jpg"
+  },
+  {
+    id: "J2532",
+    name: "伸筋草",
+    part: "全草类",
+    family: "石松科",
+    source: "石松科植物石松的全草",
+    efficacy: "祛风除湿，舒筋活络",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/伸筋草.jpg"
+  },
+  {
+    id: "J2533",
+    name: "地耳草",
+    part: "全草类",
+    family: "藤黄科",
+    source: "藤黄科植物地耳草的全草",
+    efficacy: "清热利湿，解毒散瘀",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/地耳草.jpg"
+  },
+  {
+    id: "J2534",
+    name: "元宝草",
+    part: "全草类",
+    family: "金丝桃科",
+    source: "金丝桃科植物元宝草的全草",
+    efficacy: "凉血止血，清热解毒，活血调经",
+    quantity: "3",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/元宝草.jpg"
+  },
+  {
+    id: "J2535",
+    name: "无根藤",
+    part: "全草类",
+    family: "樟科",
+    source: "樟科植物无根藤的全草",
+    efficacy: "清热利湿，凉血解毒",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/无根藤.jpg"
+  },
+  {
+    id: "J2536",
+    name: "鸡矢藤",
+    part: "全草类",
+    family: "茜草科",
+    source: "茜草科植物鸡矢藤的全草",
+    efficacy: "祛风利湿，消食化积，止痛解毒",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/鸡矢藤.jpg"
+  },
+  {
+    id: "J2537",
+    name: "茜草",
+    part: "全草类",
+    family: "茜草科",
+    source: "茜草科植物茜草的全草",
+    efficacy: "凉血，祛瘀，止血，通经",
+    quantity: "2",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/茜草.jpg"
+  },
+  {
+    id: "J2538",
+    name: "白花蛇舌草",
+    part: "全草类",
+    family: "茜草科",
+    source: "茜草科植物白花蛇舌草的全草",
+    efficacy: "清热解毒，利湿通淋",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/白花蛇舌草.jpg"
+  },
+  {
+    id: "J2539",
+    name: "水苦荬",
+    part: "全草类",
+    family: "玄参科",
+    source: "玄参科植物水苦荬的带虫瘿果的全草",
+    efficacy: "活血止血，解毒消肿",
+    quantity: "2（有1在左墙架3）",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/水苦荬.jpg"
+  },
+  {
+    id: "J2540",
+    name: "穿心莲",
+    part: "全草类",
+    family: "爵床科",
+    source: "爵床科植物穿心莲的全草",
+    efficacy: "清热解毒，凉血，消肿",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/穿心莲.jpg"
+  },
+  {
+    id: "J2541",
+    name: "石吊兰",
+    part: "全草类",
+    family: "苦苣苔科",
+    source: "苦苣苔科植物石吊兰的全株",
+    efficacy: "清热解毒，化痰止咳，祛风除湿",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/石吊兰.jpg"
+  },
+  {
+    id: "J2542",
+    name: "通经草",
+    part: "全草类",
+    family: "蕨科",
+    source: "蕨科植物银粉背蕨的全株",
+    efficacy: "活血调经，止咳平喘",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/通经草.jpg"
+  },
+  {
+    id: "J2543",
+    name: "鹤草芽",
+    part: "根及根茎类",
+    family: "蔷薇科",
+    source: "蔷薇科植物鹤草芽的地下冬芽",
+    efficacy: "驱虫",
+    quantity: "1",
+    location: "左墙架2",
+    remark: "无",
+    imageUrl: "image/鹤草芽.jpg"
+  },
+  {
+    id: "J3544",
+    name: "鸭跖草",
+    part: "全草类",
+    family: "鸭跖草科",
+    source: "鸭跖草科植物鸭跖草的全草",
+    efficacy: "清热泻火，解毒，利水消肿",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/鸭跖草.jpg"
+  },
+  {
+    id: "J3545",
+    name: "虎耳草",
+    part: "全草类",
+    family: "虎耳草科",
+    source: "虎耳草科植物虎耳草的全草",
+    efficacy: "疏风清热，凉血解毒",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/虎耳草.jpg"
+  },
+  {
+    id: "J3546",
+    name: "鹅不食草",
+    part: "全草类",
+    family: "菊科",
+    source: "菊科植物石胡荽的干燥全草",
+    efficacy: "发散风寒，通鼻窍，止咳",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/鹅不食草.jpg"
+  },
+  {
+    id: "J3547",
+    name: "凤尾草",
+    part: "全草类",
+    family: "凤尾蕨科",
+    source: "凤尾蕨科植物凤尾草的干燥全草",
+    efficacy: "清热利湿，凉血止血，消肿解毒",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/凤尾草.jpg"
+  },
+  {
+    id: "J3548",
+    name: "地锦草",
+    part: "全草类",
+    family: "大戟科",
+    source: "大戟科植物地锦草的全草",
+    efficacy: "清热解毒，凉血止血，利湿退黄",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/地锦草.jpg"
+  },
+  {
+    id: "J3549",
+    name: "陆英",
+    part: "全草类",
+    family: "忍冬科",
+    source: "忍冬科植物陆英的全草",
+    efficacy: "祛风除湿，活血散瘀，利尿",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/陆英.jpg"
+  },
+  {
+    id: "J3550",
+    name: "水蜈蚣",
+    part: "全草类",
+    family: "莎草科",
+    source: "莎草科植物水蜈蚣的全草",
+    efficacy: "疏风解表，清热解毒，利湿消肿",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/水蜈蚣.jpg"
+  },
+  {
+    id: "J3551",
+    name: "马蹄金",
+    part: "全草类",
+    family: "旋花科",
+    source: "旋花科植物马蹄金的全草",
+    efficacy: "清热利湿，解毒消肿",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/马蹄金.jpg"
+  },
+  {
+    id: "J3552",
+    name: "小飞扬草",
+    part: "全草类",
+    family: "大戟科",
+    source: "大戟科植物小飞扬草的全草",
+    efficacy: "清热利湿，收敛止痒",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/小飞扬草.jpg"
+  },
+  {
+    id: "J3553",
+    name: "马鞭草",
+    part: "全草类",
+    family: "马鞭草科",
+    source: "马鞭草科植物马鞭草的干燥全草",
+    efficacy: "活血散瘀，解毒，利水，退黄，截疟",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/马鞭草.jpg"
+  },
+  {
+    id: "J3554",
+    name: "石仙桃",
+    part: "全草类",
+    family: "兰科",
+    source: "兰科植物石橄榄的全草",
+    efficacy: "养阴润肺，清热解毒",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/石仙桃.jpg"
+  },
+  {
+    id: "J3555",
+    name: "浮萍",
+    part: "全草类",
+    family: "浮萍科",
+    source: "浮萍科植物紫萍的全草",
+    efficacy: "宣散风热，透疹，利尿",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/浮萍.jpg"
+  },
+  {
+    id: "J3556",
+    name: "千日红",
+    part: "花类",
+    family: "苋科",
+    source: "苋科植物千日红的花序",
+    efficacy: "止咳平喘，平肝明目",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/千日红.jpg"
+  },
+  {
+    id: "J3557",
+    name: "玉米须",
+    part: "花类",
+    family: "禾本科",
+    source: "禾本科植物玉米的花柱和花头",
+    efficacy: "利尿消肿，利湿退黄",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/玉米须.jpg"
+  },
+  {
+    id: "J3558",
+    name: "茉莉花",
+    part: "花类",
+    family: "木犀科",
+    source: "木犀科植物茉莉的花",
+    efficacy: "理气止痛，辟秽开郁",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/茉莉花.jpg"
+  },
+  {
+    id: "J3559",
+    name: "芫花",
+    part: "花类",
+    family: "瑞香科",
+    source: "瑞香科植物芫花的花蕾",
+    efficacy: "泻水逐饮，祛痰止咳，杀虫疗癣",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/芫花.jpg"
+  },
+  {
+    id: "J3560",
+    name: "葛花",
+    part: "花类",
+    family: "豆科",
+    source: "豆科植物葛的干燥花",
+    efficacy: "解酒醒脾，止血",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/葛花.jpg"
+  },
+  {
+    id: "J3561",
+    name: "蒲黄",
+    part: "花类",
+    family: "香蒲科",
+    source: "香蒲科植物水烛香蒲的花粉",
+    efficacy: "止血，化瘀，通淋",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/蒲黄.jpg"
+  },
+  {
+    id: "J3562",
+    name: "闹羊花",
+    part: "花类",
+    family: "杜鹃花科",
+    source: "杜鹃花科植物羊踯躅的干燥花",
+    efficacy: "祛风除湿，散瘀定痛",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/闹羊花.jpg"
+  },
+  {
+    id: "J3563",
+    name: "木棉花",
+    part: "花类",
+    family: "木棉科",
+    source: "木棉科植物木棉的花",
+    efficacy: "清热利湿，解毒止血",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/木棉花.jpg"
+  },
+  {
+    id: "J3564",
+    name: "厚朴花",
+    part: "花类",
+    family: "木兰科",
+    source: "木兰科植物厚朴的花",
+    efficacy: "芳香化湿，理气宽中",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/厚朴花.jpg"
+  },
+  {
+    id: "J3565",
+    name: "莲须",
+    part: "花类",
+    family: "睡莲科",
+    source: "睡莲科植物莲的干燥雄蕊",
+    efficacy: "固肾涩精",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/莲须.jpg"
+  },
+  {
+    id: "J3566",
+    name: "莲房",
+    part: "花类",
+    family: "睡莲科",
+    source: "睡莲科植物莲的干燥花托",
+    efficacy: "化瘀止血",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/莲房.jpg"
+  },
+  {
+    id: "J3567",
+    name: "辛夷",
+    part: "花类",
+    family: "木兰科",
+    source: "木兰科植物辛夷的花蕾",
+    efficacy: "散风寒，通鼻窍",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/辛夷.jpg"
+  },
+  {
+    id: "J3568",
+    name: "鸡冠花",
+    part: "花类",
+    family: "苋科",
+    source: "苋科植物鸡冠花的花",
+    efficacy: "收敛止血，止带，止痢",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/鸡冠花.jpg"
+  },
+  {
+    id: "J3569",
+    name: "凌霄花",
+    part: "花类",
+    family: "紫葳科",
+    source: "柴葳科植物凌霄的干燥花",
+    efficacy: "活血通经，凉血祛风",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/凌霄花.jpg"
+  },
+  {
+    id: "J3570",
+    name: "绿萝花",
+    part: "花类",
+    family: "瑞香科",
+    source: "瑞香科植物滇结香的花蕾",
+    efficacy: "行气活血，解毒消肿",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/绿萝花.jpg"
+  },
+  {
+    id: "J3571",
+    name: "谷精草",
+    part: "花类",
+    family: "谷精草科",
+    source: "谷精草科植物的带花茎的花序",
+    efficacy: "疏散风热，明目退翳",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/谷精草.jpg"
+  },
+  {
+    id: "J3572",
+    name: "槐花",
+    part: "花类",
+    family: "豆科",
+    source: "豆科植物槐的干燥花",
+    efficacy: "凉血止血，清肝泻火",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/槐花.jpg"
+  },
+  {
+    id: "J3573",
+    name: "金银花",
+    part: "花类",
+    family: "忍冬科",
+    source: "忍冬科植物忍冬的花蕾",
+    efficacy: "清热解毒，疏散风热",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/金银花.jpg"
+  },
+  {
+    id: "J3574",
+    name: "红梅花",
+    part: "花类",
+    family: "蔷薇科",
+    source: "蔷薇科植物梅的花蕾",
+    efficacy: "疏肝解郁，理气和胃",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/红梅花.jpg"
+  },
+  {
+    id: "J3575",
+    name: "玫瑰花",
+    part: "花类",
+    family: "蔷薇科",
+    source: "蔷薇科植物玫瑰的干燥花蕾",
+    efficacy: "行气解郁，活血止痛",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/玫瑰花.jpg"
+  },
+  {
+    id: "J3576",
+    name: "月季花",
+    part: "花类",
+    family: "蔷薇科",
+    source: "蔷薇科植物月季的干燥花",
+    efficacy: "活血调经，疏肝解郁",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/月季花.jpg"
+  },
+  {
+    id: "J3577",
+    name: "雪莲花",
+    part: "花类",
+    family: "菊科",
+    source: "菊科植物雪莲花的带根全草",
+    efficacy: "温肾壮阳，调经止血",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/雪莲花.jpg"
+  },
+  {
+    id: "J3578",
+    name: "款冬花",
+    part: "花类",
+    family: "菊科",
+    source: "菊科植物款冬的干燥花蕾",
+    efficacy: "润肺下气，止咳化痰",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/款冬花.jpg"
+  },
+  {
+    id: "J3579",
+    name: "旋覆花",
+    part: "花类",
+    family: "菊科",
+    source: "菊科植物旋覆花的头状花序",
+    efficacy: "降气，消痰，行水，止呕",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/旋覆花.jpg"
+  },
+  {
+    id: "J3580",
+    name: "菊",
+    part: "花类",
+    family: "菊科",
+    source: "菊科植物菊的干燥头状花序",
+    efficacy: "疏散风热，平肝明目，清热解毒",
+    quantity: "4",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/菊.jpg"
+  },
+  {
+    id: "J3581",
+    name: "野菊花",
+    part: "花类",
+    family: "菊科",
+    source: "菊科植物野菊的干燥头状花序",
+    efficacy: "清热解毒，泻火平肝",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/野菊花.jpg"
+  },
+  {
+    id: "J3582",
+    name: "红花",
+    part: "花类",
+    family: "菊科",
+    source: "菊科植物红花的干燥花",
+    efficacy: "活血通经，散瘀止痛",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/红花.jpg"
+  },
+  {
+    id: "J3583",
+    name: "丁香",
+    part: "花类",
+    family: "桃金娘科",
+    source: "桃金娘科植物丁香的花蕾",
+    efficacy: "温中降逆，补肾助阳",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/丁香.jpg"
+  },
+  {
+    id: "J3584",
+    name: "杜鹃",
+    part: "花类",
+    family: "杜鹃花科",
+    source: "杜鹃花科植物杜鹃的干燥花",
+    efficacy: "清热解毒，化痰止咳",
+    quantity: "1",
+    location: "左墙架3",
+    remark: "无",
+    imageUrl: "image/杜鹃.jpg"
+  },
+  {
+    id: "S0585",
+    name: "燕窝",
+    part: "动物类",
+    family: "雨燕科",
+    source: "雨燕科金丝燕属金丝燕的唾液与绒羽混合凝结所筑成的巢窝",
+    efficacy: "养阴润燥，益气补中",
+    quantity: "2",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/燕窝.jpg"
+  },
+  {
+    id: "S0586",
+    name: "熊胆",
+    part: "动物类",
+    family: "熊科",
+    source: "熊科动物的干燥胆囊",
+    efficacy: "清热解毒，息风止痉，清肝明目",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/熊胆.jpg"
+  },
+  {
+    id: "S0587",
+    name: "乌梢蛇",
+    part: "动物类",
+    family: "游蛇科",
+    source: "游蛇科动物乌梢蛇的干燥体",
+    efficacy: "祛风通络，定惊止痉",
+    quantity: "2",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/乌梢蛇.jpg"
+  },
+  {
+    id: "S0588",
+    name: "全蝎",
+    part: "动物类",
+    family: "钳蝎科",
+    source: "钳蝎科动物东亚钳蝎的干燥体",
+    efficacy: "息风镇痉，通络止痛，攻毒散结",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/全蝎.jpg"
+  },
+  {
+    id: "S0589",
+    name: "马宝",
+    part: "动物类",
+    family: "马科",
+    source: "马科动物马胃肠道种形成的结石",
+    efficacy: "镇惊化痰，清热解毒",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/马宝.jpg"
+  },
+  {
+    id: "S0590",
+    name: "羚羊角",
+    part: "动物类",
+    family: "牛科",
+    source: "牛科植物赛佳羚羊的角",
+    efficacy: "平肝息风，清肝明目，清热解毒",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/羚羊角.jpg"
+  },
+  {
+    id: "S0591",
+    name: "海马",
+    part: "动物类",
+    family: "海龙科",
+    source: "海龙科动物的干燥体",
+    efficacy: "温肾壮阳，散结消肿",
+    quantity: "6",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/海马.jpg"
+  },
+  {
+    id: "S0592",
+    name: "蜂房",
+    part: "动物类",
+    family: "胡蜂科",
+    source: "胡蜂科动物的巢穴",
+    efficacy: "攻毒杀虫，祛风止痛",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/蜂房.jpg"
+  },
+  {
+    id: "S0593",
+    name: "龟甲胶",
+    part: "动物类",
+    family: "龟科",
+    source: "龟甲经煎煮、浓缩制成的固体胶",
+    efficacy: "滋阴养血，止血",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/龟甲胶.jpg"
+  },
+  {
+    id: "S0594",
+    name: "阿胶",
+    part: "动物类",
+    family: "马科",
+    source: "马科动物驴及其他驴皮加东阿水煎煮浓缩制成的固体膏",
+    efficacy: "补血滋阴，润燥止血",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/阿胶.jpg"
+  },
+  {
+    id: "S0595",
+    name: "阿胶珠",
+    part: "动物类",
+    family: "马科",
+    source: "以驴皮为原料经煎煮、浓缩制成固体膏后，通过蛤粉烫或蒲黄炒的炮制方法加工而成",
+    efficacy: "补血滋阴，润肺止血",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/阿胶珠.jpg"
+  },
+  {
+    id: "S0596",
+    name: "海龙胶",
+    part: "动物类",
+    family: "海龙等",
+    source: "以海龙为主要原料，配伍黄明胶、当归、川芎等多味中药加工制成的胶剂",
+    efficacy: "温肾壮阳，散结消肿",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/海龙胶.jpg"
+  },
+  {
+    id: "S0597",
+    name: "黄明胶",
+    part: "动物类",
+    family: "牛科",
+    source: "牛科动物牛的皮煎熬而成的胶块",
+    efficacy: "滋阴润燥，止血消肿",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/黄明胶.jpg"
+  },
+  {
+    id: "S0598",
+    name: "玳瑁",
+    part: "动物类",
+    family: "海龟科",
+    source: "海龟科动物玳瑁的甲片",
+    efficacy: "清热解毒，平肝定惊",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/玳瑁.jpg"
+  },
+  {
+    id: "S0599",
+    name: "紫河车",
+    part: "动物类",
+    family: "人源",
+    source: "健康产妇的胎盘",
+    efficacy: "温肾补精，益气养血",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/紫河车.jpg"
+  },
+  {
+    id: "S0600",
+    name: "牛黄",
+    part: "动物类",
+    family: "牛科",
+    source: "牛科动物牛的干燥胆结石",
+    efficacy: "清热解毒，化痰开窍，凉肝定惊",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/牛黄.jpg"
+  },
+  {
+    id: "S0601",
+    name: "冬虫夏草",
+    part: "动物类",
+    family: "麦角菌科",
+    source: "麦角菌科冬虫夏草菌寄生在蝙蝠蛾科昆虫幼体内，形成的子座和幼虫尸体的干燥复合体",
+    efficacy: "补肾益肺，止血化痰",
+    quantity: "2",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/冬虫夏草.jpg"
+  },
+  {
+    id: "S0602",
+    name: "鹿角",
+    part: "动物类",
+    family: "鹿科",
+    source: "鹿科梅花鹿和各种雄鹿头上已骨化的角",
+    efficacy: "温肾阳，强筋骨，行血消肿",
+    quantity: "2",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/鹿角.jpg"
+  },
+  {
+    id: "S0603",
+    name: "鹿茸",
+    part: "动物类",
+    family: "鹿科",
+    source: "雄鹿未骨化、密生茸毛的幼角",
+    efficacy: "壮肾阳，益精血，强筋骨，调冲任，托疮毒",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/鹿茸.jpg"
+  },
+  {
+    id: "S0604",
+    name: "鹿角胶",
+    part: "动物类",
+    family: "鹿科",
+    source: "鹿科动物梅花鹿等已骨化的角煎熬浓缩而成的胶块",
+    efficacy: "温补肝肾，益精养血",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/鹿角胶.jpg"
+  },
+  {
+    id: "S0605",
+    name: "鹿鞭",
+    part: "动物类",
+    family: "鹿科",
+    source: "鹿科动物梅花鹿或马鹿雄性的外生殖器",
+    efficacy: "补肾壮阳，益精",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/鹿鞭.jpg"
+  },
+  {
+    id: "S0606",
+    name: "鹿角霜",
+    part: "动物类",
+    family: "鹿科",
+    source: "鹿科动物梅花鹿或马鹿的角，经熬制去胶后剩余的角块",
+    efficacy: "温肾助阳，收敛止血",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/鹿角霜.jpg"
+  },
+  {
+    id: "S0607",
+    name: "石燕",
+    part: "矿物类",
+    family: "石燕科",
+    source: "石燕科石燕的化石",
+    efficacy: "除湿热，利小便，退目翳",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/石燕.jpg"
+  },
+  {
+    id: "S0608",
+    name: "石膏粉",
+    part: "矿物类",
+    family: "硬石膏",
+    source: "硫酸盐类矿物硬石膏族石膏",
+    efficacy: "清热泻火，除烦止渴",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/石膏粉.jpg"
+  },
+  {
+    id: "S0609",
+    name: "朱砂",
+    part: "矿物类",
+    family: "辰砂族",
+    source: "辰砂族矿物朱砂",
+    efficacy: "清心镇惊，安神解毒",
+    quantity: "4",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/朱砂.jpg"
+  },
+  {
+    id: "S0610",
+    name: "云母石",
+    part: "矿物类",
+    family: "白云母",
+    source: "天然白云母矿石",
+    efficacy: "镇静安神，止血敛疮",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/云母石.jpg"
+  },
+  {
+    id: "S0611",
+    name: "辣木籽",
+    part: "果实种子类",
+    family: "辣木科",
+    source: "辣木科植物辣木的干燥成熟种子",
+    efficacy: "降血糖，降血脂，抗氧化",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/辣木籽.jpg"
+  },
+  {
+    id: "S0612",
+    name: "三七花",
+    part: "花类",
+    family: "五加科",
+    source: "五加科植物三七的干燥花序",
+    efficacy: "清热平肝，降压",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/三七花.jpg"
+  },
+  {
+    id: "S0613",
+    name: "藏红花",
+    part: "花类",
+    family: "鸢尾科",
+    source: "鸢尾科植物番红花的干燥柱头",
+    efficacy: "活血化瘀，凉血解毒，解郁安神",
+    quantity: "2",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/藏红花.jpg"
+  },
+  {
+    id: "S0614",
+    name: "天山雪莲",
+    part: "全草类",
+    family: "菊科",
+    source: "菊科植物天山雪莲的干燥地上部分",
+    efficacy: "温肾壮阳，调经止血",
+    quantity: "1",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/天山雪莲.jpg"
+  },
+  {
+    id: "S0615",
+    name: "石斛",
+    part: "茎木类",
+    family: "兰科",
+    source: "兰科植物石斛的干燥茎",
+    efficacy: "益胃生津，滋阴清热",
+    quantity: "7",
+    location: "503",
+    remark: "无",
+    imageUrl: "image/石斛.jpg"
+  },
+  {
+    id: "S0616",
+    name: "鹿",
+    part: "动物类",
+    family: "鹿科",
+    source: "鹿科动物鹿的全体",
+    efficacy: "补五脏，调血脉，壮筋骨",
+    quantity: "3",
+    location: "302中药教研室",
+    remark: "无",
+    imageUrl: "image/鹿.jpg"
+  }
+];
+
+// 复制本数组替换原有 specimensData 即可完成数据更新
+    function getUniqueValues(arr, key) {
+        return [...new Set(arr.map(item => item[key]).filter(v => v && v.trim()))];
+    }
+
+    function initFilters() {
+        const partSelect = document.getElementById('filterPart');
+        const familySelect = document.getElementById('filterFamily');
+        const effectSelect = document.getElementById('filterEffect');
+        const locationSelect = document.getElementById('filterLocation');
+        getUniqueValues(specimensData, 'part').forEach(v => { let opt = document.createElement('option'); opt.value = v; opt.textContent = v; partSelect.appendChild(opt); });
+        getUniqueValues(specimensData, 'family').forEach(v => { let opt = document.createElement('option'); opt.value = v; opt.textContent = v; familySelect.appendChild(opt); });
+        getUniqueValues(specimensData, 'efficacy').forEach(v => { let opt = document.createElement('option'); opt.value = v; opt.textContent = v.length > 28 ? v.slice(0,28)+"…" : v; effectSelect.appendChild(opt); });
+        getUniqueValues(specimensData, 'location').forEach(v => { let opt = document.createElement('option'); opt.value = v; opt.textContent = v; locationSelect.appendChild(opt); });
+    }
+
+    function filterAndSearch() {
+        const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+        const part = document.getElementById('filterPart').value;
+        const family = document.getElementById('filterFamily').value;
+        const effect = document.getElementById('filterEffect').value;
+        const loc = document.getElementById('filterLocation').value;
+        const filtered = specimensData.filter(item => {
+            const matchSearch = !searchTerm || 
+                item.id.toLowerCase().includes(searchTerm) ||
+                item.name.toLowerCase().includes(searchTerm) ||
+                item.family.toLowerCase().includes(searchTerm) ||
+                item.source.toLowerCase().includes(searchTerm) ||
+                item.efficacy.toLowerCase().includes(searchTerm) ||
+                item.location.toLowerCase().includes(searchTerm) ||
+                (item.remark && item.remark.toLowerCase().includes(searchTerm));
+            return matchSearch && (part === 'all' || item.part === part) && (family === 'all' || item.family === family) && (effect === 'all' || item.efficacy === effect) && (loc === 'all' || item.location === loc);
+        });
+        renderCards(filtered);
+        document.getElementById('resultCount').innerText = `🔎 共 ${filtered.length} 份标本`;
+    }
+
+    function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, function(m) { if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m; }); }
+
+    function renderCards(list) {
+        const container = document.getElementById('specimensContainer');
+        if (list.length === 0) {
+            container.innerHTML = `<div class="empty-state">🍃 没有找到相关生药标本<br>试试其他关键词或重置筛选～</div>`;
+            return;
+        }
+        container.innerHTML = list.map(spec => `
+            <div class="card" data-id="${spec.id}">
+                <div class="image-area">
+                    <img src="${spec.imageUrl}" alt="${spec.name}" loading="lazy" onerror="this.src='${HERB_PLACEHOLDER}'">
+                    <div class="view-hint">🔍 点击放大</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-header">
+                        <span class="specimen-name">${escapeHtml(spec.name)}</span>
+                        <span class="specimen-code">${escapeHtml(spec.id)}</span>
+                    </div>
+                    <div class="info-grid">
+                        <div class="info-item"><span class="info-label">📌 药用部位</span><span class="info-value">${escapeHtml(spec.part)}</span></div>
+                        <div class="info-item"><span class="info-label">🌱 科属</span><span class="info-value">${escapeHtml(spec.family)}</span></div>
+                        <div class="info-item full-row"><span class="info-label">✨ 功效</span><span class="info-value">${escapeHtml(spec.efficacy.substring(0, 50))}${spec.efficacy.length > 50 ? '…' : ''}</span></div>
+                        <div class="info-item"><span class="info-label">📦 数量</span><span class="info-value">${escapeHtml(spec.quantity)}</span></div>
+                        <div class="info-item"><span class="info-label">📍 位置</span><span class="info-value">${escapeHtml(spec.location)}</span></div>
+                    </div>
+                    ${spec.remark ? `<div class="remark-text">📝 ${escapeHtml(spec.remark.substring(0, 40))}${spec.remark.length > 40 ? '…' : ''}</div>` : ''}
+                </div>
+            </div>
+        `).join('');
+        
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                const id = card.getAttribute('data-id');
+                const specimen = specimensData.find(s => s.id === id);
+                if (specimen) openDetailModal(specimen);
+            });
+            const img = card.querySelector('.image-area img');
+            if (img) {
+                img.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = card.getAttribute('data-id');
+                    const specimen = specimensData.find(s => s.id === id);
+                    if (specimen) openImagePreview(specimen.imageUrl);
+                });
+            }
+        });
+    }
+
+    function openDetailModal(spec) {
+        document.getElementById('modalName').innerText = spec.name;
+        document.getElementById('modalCode').innerText = spec.id;
+        const modalImg = document.getElementById('modalImage');
+        modalImg.src = spec.imageUrl;
+        modalImg.onerror = function() { this.src = HERB_PLACEHOLDER; };
+        modalImg.style.cursor = 'zoom-in';
+        modalImg.onclick = (e) => {
+            e.stopPropagation();
+            openImagePreview(spec.imageUrl);
+        };
+        const detailsContainer = document.getElementById('modalDetails');
+        detailsContainer.innerHTML = `
+            <div class="modal-detail-item"><div class="modal-detail-label">📌 药用部位</div><div class="modal-detail-value">${escapeHtml(spec.part)}</div></div>
+            <div class="modal-detail-item"><div class="modal-detail-label">🌱 科属</div><div class="modal-detail-value">${escapeHtml(spec.family)}</div></div>
+            <div class="modal-detail-item full-width"><div class="modal-detail-label">📖 来源</div><div class="modal-detail-value">${escapeHtml(spec.source)}</div></div>
+            <div class="modal-detail-item full-width"><div class="modal-detail-label">✨ 功效</div><div class="modal-detail-value">${escapeHtml(spec.efficacy)}</div></div>
+            <div class="modal-detail-item"><div class="modal-detail-label">📦 数量</div><div class="modal-detail-value">${escapeHtml(spec.quantity)}</div></div>
+            <div class="modal-detail-item"><div class="modal-detail-label">📍 位置</div><div class="modal-detail-value">${escapeHtml(spec.location)}</div></div>
+        `;
+        const remarkDiv = document.getElementById('modalRemark');
+        if (spec.remark) {
+            remarkDiv.innerHTML = `<strong>📝 备注：</strong>${escapeHtml(spec.remark)}`;
+            remarkDiv.style.display = 'block';
+        } else {
+            remarkDiv.style.display = 'none';
+        }
+        document.getElementById('detailModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    const previewModal = document.getElementById('imagePreviewModal');
+    const previewImage = document.getElementById('previewImage');
+    const saveImageBtn = document.getElementById('saveImageBtn');
+    let currentImageUrl = '';
+
+    function openImagePreview(imageUrl) {
+        if (!imageUrl) return;
+        currentImageUrl = imageUrl;
+        previewImage.src = imageUrl;
+        previewImage.onerror = function() { this.src = HERB_PLACEHOLDER; };
+        previewModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeImagePreview() {
+        previewModal.classList.remove('active');
+        document.body.style.overflow = '';
+        previewImage.src = '';
+    }
+
+    async function saveCurrentImage() {
+        if (!currentImageUrl) {
+            alert('没有可保存的图片');
+            return;
+        }
+        const originalText = saveImageBtn.innerHTML;
+        saveImageBtn.innerHTML = '⏳ 处理中...';
+        saveImageBtn.disabled = true;
+        try {
+            const response = await fetch(currentImageUrl);
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            let fileName = currentImageUrl.split('/').pop().split('?')[0];
+            if (!fileName || !fileName.includes('.')) fileName = `herb_specimen_${Date.now()}.jpg`;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            saveImageBtn.innerHTML = '✅ 已保存！';
+            setTimeout(() => {
+                saveImageBtn.innerHTML = originalText;
+                saveImageBtn.disabled = false;
+            }, 1500);
+        } catch (err) {
+            saveImageBtn.innerHTML = '⚠️ 请长按图片保存';
+            setTimeout(() => {
+                saveImageBtn.innerHTML = originalText;
+                saveImageBtn.disabled = false;
+            }, 2000);
+            alert('由于浏览器限制，请长按图片选择“保存图像”');
+        }
+    }
+
+    previewModal.addEventListener('click', (e) => {
+        if (e.target === previewModal) closeImagePreview();
+    });
+    saveImageBtn.addEventListener('click', saveCurrentImage);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && previewModal.classList.contains('active')) closeImagePreview();
+    });
+
+    function closeDetailModal() {
+        document.getElementById('detailModal').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    document.getElementById('closeModalBtn').addEventListener('click', closeDetailModal);
+    document.getElementById('detailModal').addEventListener('click', (e) => {
+        if (e.target === document.getElementById('detailModal')) closeDetailModal();
+    });
+
+    function resetFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('filterPart').value = 'all';
+        document.getElementById('filterFamily').value = 'all';
+        document.getElementById('filterEffect').value = 'all';
+        document.getElementById('filterLocation').value = 'all';
+        filterAndSearch();
+    }
+
+    function bindEvents() {
+        document.getElementById('searchInput').addEventListener('input', filterAndSearch);
+        document.getElementById('filterPart').addEventListener('change', filterAndSearch);
+        document.getElementById('filterFamily').addEventListener('change', filterAndSearch);
+        document.getElementById('filterEffect').addEventListener('change', filterAndSearch);
+        document.getElementById('filterLocation').addEventListener('change', filterAndSearch);
+        document.getElementById('resetFiltersBtn').addEventListener('click', resetFilters);
+    }
+
+    initFilters();
+    bindEvents();
+    filterAndSearch();
+</script>
+</body>
+</html>
